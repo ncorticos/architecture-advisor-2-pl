@@ -1,7 +1,7 @@
 {
-  "name": "Architecture Advisor PL",
-  "short_name": "AA PL",
-  "description": "Projektowanie bioklimatyczne dla studentów architektury: klimat miejsca, dom tradycyjny i forma, dach, okna, słońce i wiatr.",
+  "name": "Architecture Advisor 2 PL",
+  "short_name": "AA2 PL",
+  "description": "Wersja 2 Architecture Advisor: pracownia projektowania bioklimatycznego dla studentów architektury.",
   "lang": "pl",
   "dir": "ltr",
   "start_url": "./",
