@@ -25874,6 +25874,27 @@ function vmElevSVG(vm, face, w, opts) {
       return n; };
     const roofy = q => !!(q.roof || q.top || q.fascia), layer = q => { const h = q.earth || q.thin ? q.host || q : q, n = out2(h), front = -(n[0] * sight[0] + n[1] * sight[1]) > 0.02;
       return !front ? 0 : (roofy(h) ? 2 : 1) + (h !== q ? 0.5 : 0); };
+    /* its chimneys painted with it, never over everything: after its own faces, but only above what of the body stands
+       before them on this side — the near wall, a gable end, the ridge of the slope in front —; a nearer body, painted later,
+       covers what it hides */
+    const chims = v._r ? [] : (vm.els || []).filter(E => E.t === 'chimney' && (E.vol || 0) === v._i).map(E => vmChimBox(v, E, z0));
+    const chimPoly = B => {
+      const ua = uXY(B.x0, B.y0), ub = uXY(B.x1, B.y1), a = Math.min(ua, ub), b = Math.max(ua, ub);
+      const dFront = Math.min(...[[B.x0, B.y0], [B.x1, B.y0], [B.x0, B.y1], [B.x1, B.y1]].map(dOf));
+      const XY = (uu, d) => face === 'S' ? [uu, d] : face === 'N' ? [-uu, -d] : face === 'E' ? [-d, uu] : [d, -uu];
+      const inside = p => v.kind === 'round' ? Math.hypot((p[0] - v.x) / (v.L / 2), (p[1] - v.y) / (v.D / 2)) <= 1 + 1e-6
+        : Math.abs(p[0] - v.x) <= v.L / 2 + 1e-6 && Math.abs(p[1] - v.y) <= v.D / 2 + 1e-6;
+      const ds = [[v.x - v.L / 2, v.y - v.D / 2], [v.x + v.L / 2, v.y + v.D / 2]].map(dOf), dA = Math.min(...ds), dB = Math.min(Math.max(...ds), dFront);
+      const Hw = z0 + vmH(v);
+      /* the highest point of the body standing before the chimney, along the line of sight at uu */
+      const occ = uu => { let m = -Infinity; if (dB <= dA) return m;
+        for (let i = 0; i <= 40; i++) { const p = XY(uu, dA + (dB - dA) * i / 40); if (inside(p)) m = Math.max(m, Hw + vmRoofAt(v, p[0], p[1])); }
+        return m; };
+      const bot = [];
+      for (let i = 0; i <= 8; i++) { const uu = a + (b - a) * i / 8; bot.push([uu, Math.min(B.z1, Math.max(B.z0, occ(uu)))]); }
+      if (bot.every(p => p[1] >= B.z1 - 1e-6)) return;
+      o.push('<polygon points="' + bot.concat([[b, B.z1], [a, B.z1]]).map(p => P(p[0], p[1]).join(',')).join(' ') + '" fill="' + (B.metal ? '#5E6266' : '#F2EFE6') + '" stroke="#3A3530" stroke-width="1"/>');
+    };
     vmBodyFacesT(vm, v).filter(q => (sup || !q.thin || q.earth) && !q.ground && Math.abs(q.n[0] * sight[0] + q.n[1] * sight[1]) > 0.02)
       .map(q => ({ q, k:layer(q), d:q.P.reduce((s, p) => s + dOf(p), 0) / q.P.length })).sort((A, B) => A.k - B.k || B.d - A.d)
       .forEach(({ q }) => { const pts = q.P.map(p => [uXY(p[0], p[1]), p[2]]), curved = q.curved || q.wall === 'R';
@@ -25890,6 +25911,7 @@ function vmElevSVG(vm, face, w, opts) {
           opH.push('<rect data-opz="' + id + ':' + e + '" x="' + (+p[0] - 5) + '" y="' + (+p[1] - 5) + '" width="10" height="10" fill="#B5772A" stroke="#fff" stroke-width="1.5" style="cursor:ns-resize"><title>' + tt + '</title></rect>'); };
         dot(zz, 't', VL({ en:'Drag up or down: the head of this ' + (q.t === 'w' ? 'window' : 'door'), pt:'Przeciągnij w górę lub w dół: nadproże ' + (q.t === 'w' ? 'tego okna' : 'tych drzwi') }));
         if (q.t === 'w') dot(z, 'b', VL({ en:'Drag up or down: the sill of this window', pt:'Przeciągnij w górę lub w dół: parapet tego okna' })); } });
+    chims.forEach(chimPoly);
   });
   /* the ground in front, over the foot of everything behind it */
   if (earthy) { const a = P(umin, gF(umin)), b = P(umax, gF(umax));
@@ -25902,9 +25924,6 @@ function vmElevSVG(vm, face, w, opts) {
   /* a black dot on top of each body's wall: drag it down or up to take a storey off or put one back, the roof riding on top */
   if (opts.handles) vs.filter(v => !v._r).forEach(v => { const z0 = gzOf(v) + (v.raise || 0), H = z0 + vmH(v), p = P(u(v), H);
     o.push('<circle data-hvol="' + v._i + '" cx="' + p[0] + '" cy="' + p[1] + '" r="7" fill="#1F1C19" stroke="#fff" stroke-width="2" style="cursor:ns-resize"><title>' + VL({ en:'Drag down or up: storeys of this body', pt:'Przeciągnij w dół lub w górę: kondygnacje tej bryły' }) + '</title></circle>'); });
-  (vm.els || []).filter(E => E.t === 'chimney').forEach(E => vs.filter(v => v._i === E.vol && !v._r).forEach(v => {
-    const B = vmChimBox(v, E, gzOf(v) + (v.raise || 0)), ua = uXY(B.x0, B.y0), ub = uXY(B.x1, B.y1), a = Math.min(ua, ub), b = Math.max(ua, ub);
-    o.push('<polygon points="' + [[a, B.z0], [b, B.z0], [b, B.z1], [a, B.z1]].map(p => P(p[0], p[1]).join(',')).join(' ') + '" fill="' + (B.metal ? '#5E6266' : '#F2EFE6') + '" stroke="#3A3530" stroke-width="1"/>'); }));
   o.push('<text x="10" y="16" font-family="sans-serif" font-size="12" fill="#3A3530">' + VL({ en:{ S:'South', E:'East', N:'North', W:'West' }[face] + ' elevation', pt:'Elewacja ' + { S:'południowa', E:'wschodnia', N:'północna', W:'zachodnia' }[face] }) + '</text>');
   /* the platforms and their stairs, in front of the walls */
   vmDecks(vm).forEach(E => { const v = vm.vols[E.vol || 0]; if (!v) return; const R = vmDeckRect(v, E), a = Math.min(uXY(R.x0, R.y0), uXY(R.x1, R.y1)), b = Math.max(uXY(R.x0, R.y0), uXY(R.x1, R.y1)), g0 = vmGz(vm, v), z = R.z + g0;
