@@ -80,12 +80,23 @@ nav.tabs{border-bottom:1px solid var(--line); background:#fff}
 .tabs-inner{display:flex; gap:2px; padding:0 24px; max-width:1680px; margin:0 auto; overflow-x:auto}
 .tab{
   appearance:none; background:none; border:none; font:inherit; font-size:13px;
-  color:var(--muted); padding:11px 14px; cursor:pointer; white-space:nowrap;
+  color:var(--muted); padding:11px 11px; cursor:pointer; white-space:nowrap;
   border-bottom:2px solid transparent; margin-bottom:-1px; letter-spacing:-0.005em;
 }
 .tab:hover{color:var(--ink2)}
 .tab[aria-selected="true"]{color:var(--ink); border-bottom-color:var(--ink); font-weight:600}
-.tab .n{font-family:var(--mono); font-size:10px; color:var(--faint); margin-right:6px}
+.tab .n{font-family:var(--mono); font-size:10px; color:var(--faint); margin-right:5px}
+/* save, export and continue: in the header, always in view */
+.hacts{display:none; gap:6px; align-items:center; flex:0 0 auto}
+body.in-study .hacts{display:flex}
+@media(max-width:700px){.hbar{flex-wrap:wrap} .hacts{order:9; width:100%; justify-content:flex-end}}
+/* the yard wall and the archetype's checklist share one thin line; an open one takes the whole width */
+.strips{display:flex; flex-wrap:wrap; gap:8px; align-items:flex-start; max-width:1380px; margin:0 auto 12px}
+.strips>details{margin:0; max-width:none; min-width:0}
+.strips>details.compbar{flex:0 1 auto}
+.strips>details.vern{flex:1 1 360px}
+.strips>details[open]{flex:1 1 100%; order:2}
+.strips>details>summary{padding-top:6px; padding-bottom:6px}
 .tab.cadbtn{margin-left:auto; color:var(--ink2); font-weight:600}
 .tab.cadbtn + .tab.cadbtn{margin-left:6px}
 .cadmenu{position:absolute; right:24px; z-index:40; background:#fff; border:1px solid var(--line); border-radius:10px;
@@ -667,6 +678,7 @@ details.more[open] > summary{color:var(--ink)}
       <span class="meta" id="chipMeta"></span>
       <button class="btn" id="btnReload" data-t="btnReload">Change the site</button>
     </div>
+    <div class="hacts" id="hacts"></div>
     <button class="btn" id="btnInstall" data-t="btnInstall" style="display:none" title="Install this application on this computer or phone">Install app</button>
     <div class="langsel" id="langsel" role="group" aria-label="Language / Język">
       <button type="button" data-lang="en" aria-pressed="true" title="English">EN</button>
@@ -23152,6 +23164,9 @@ const popular = (key, build) => host => {
   if (h && POP_HEAD[key]) { h.querySelector('h2').textContent = VL(POP_HEAD[key].t); const p = h.querySelector('p'); if (p) p.textContent = VL(POP_HEAD[key].p); }
   try { vernMount(host, key, false); } catch (e) { console.error(e); }   // folded: the student opens it when wanted
   if (['environment', 'site', 'roof', 'openings', 'ventilation', 'visualization'].indexOf(key) >= 0) { try { bodyBar(host); } catch (e) { console.error(e); } try { compBar(host); } catch (e) { console.error(e); } }
+  /* the yard wall and the archetype's checklist share one thin line; an open one takes the whole width */
+  try { const cb = host.querySelector(':scope > details.compbar'), vn = host.querySelector(':scope > details.vern');
+    if (cb && vn) { const row = el('div', { class:'strips' }); host.insertBefore(row, cb); row.appendChild(cb); row.appendChild(vn); } } catch (e) { console.error(e); }
 };
 
 /** The first tab of the popular study: the archetype and its alternatives. */
@@ -23202,6 +23217,11 @@ function buildArchetype(host) {
   ].map(x => '<li>' + VL(x) + '</li>').join('') }));
 }
 
+/** The tab bar's short names, so the whole bar fits a 1366 px screen; the full name stays on the page and in the tooltip. */
+const TAB_SHORT = { 'Draw the model':{ en:'Draw', pl:'Rysuj' }, 'Plan and massing':{ en:'Plan', pl:'Rzut' }, 'Roof and covering':{ en:'Roof', pl:'Dach' },
+  'Openings and Shadowing':{ en:'Openings', pl:'Otwory' }, 'Solar radiation':{ en:'Radiation', pl:'Promieniowanie' }, 'Outdoor temperature':{ en:'Temperature', pl:'Temperatura' },
+  'Daylight':{ en:'Daylight', pl:'Światło' }, 'Materials and image':{ en:'Materials', pl:'Materiały' } };
+const tabShort = tab => { const q = TAB_SHORT[tab.label]; return q ? (q[LANG] || q.en) : t(tab.label); };
 /** The tab set of the study's method. */
 function tabsFor(S) {
   if (studyMethod(S) !== 'popular') return TABS_OLGYAY;
@@ -31070,7 +31090,7 @@ function initSetup() {
     if (!f) return;
     const ext = '.' + ((f.name.split('.').pop() || '').toLowerCase());
     if (['.obj', '.dxf', '.ifc'].indexOf(ext) < 0) {
-      IMPORT.note = t('That extension is not imported — .obj, .dxf or .ifc, the formats Export 3D writes.');
+      IMPORT.note = t('That extension is not imported — .obj, .dxf or .ifc, the formats Export writes.');
       refreshImportUI();
       return;
     }
@@ -31134,7 +31154,7 @@ function initSetup() {
   function openStudy(o) {
       if (!o || o.kind !== 'architecture-advisor-study' || !o.site || !o.clim
           || !Array.isArray(o.clim.t) || !Array.isArray(o.clim.p) || !o.mass) {
-        IMPORT.note = t('That file is not a saved study — open a .json written by Save study.');
+        IMPORT.note = t('That file is not a saved study — open a .json written by Save.');
         if (studyInp) studyInp.value = '';
         refreshImportUI();
         return;
@@ -31304,12 +31324,14 @@ function mountApp(site, clim, keepTab, keepModel, keepScroll) {
     const sect = el('section', { class:'page', id:'page-' + tab.key, role:'tabpanel' });
     app.appendChild(sect);
     tl.appendChild(el('button', { class:'tab', role:'tab', id:'tab-' + tab.key, 'aria-selected':'false',
-      html:'<span class="n">' + String(i + 1).padStart(2, '0') + '</span>' + t(tab.label),
+      html:'<span class="n">' + String(i + 1).padStart(2, '0') + '</span>' + tabShort(tab), title:tab.label,
       onclick: () => activate(tab.key) }));
   });
-  tl.appendChild(el('button', { class:'tab cadbtn', type:'button', text:'Export 3D ▾', onclick:toggleCadMenu }));
-  tl.appendChild(el('button', { class:'tab cadbtn', id:'tabSave', type:'button', text:'Save study ▾', onclick:toggleSaveMenu }));
-  tl.appendChild(el('button', { class:'tab cadbtn', type:'button', text:'Continue to Construction ▸', onclick:continueToConstruction }));
+  /* save, export and continue sit in the header, always in view: the tab bar keeps only the tabs */
+  const ha = $('#hacts'); ha.innerHTML = '';
+  ha.appendChild(el('button', { class:'btn', id:'tabSave', type:'button', text:'Save ▾', title:'Save the study, to continue later', onclick:toggleSaveMenu }));
+  ha.appendChild(el('button', { class:'btn', type:'button', text:'Export ▾', title:'Take the model into CAD', onclick:toggleCadMenu }));
+  ha.appendChild(el('button', { class:'btn solid', type:'button', text:'Construction ▸', title:'Continue to Construction Advisor with this study', onclick:continueToConstruction }));
   activate(TABS.some(x => x.key === keepTab) ? keepTab : TABS[0].key);
   if (keepScroll) { window.scrollTo(0, scrollY0); requestAnimationFrame(() => window.scrollTo(0, scrollY0)); setTimeout(() => window.scrollTo(0, scrollY0), 200); }
 
@@ -34166,6 +34188,8 @@ Object.assign(PT, {
 PT_HINT['roof-solar-mount'] = '<b>Onde e como ficam os colectores.</b> Cada campo — fotovoltaico, térmico ou ambos — pode ser <b>montado na cobertura</b> ou <b>numa fachada</b>. Na cobertura fica, por omissão, numa estrutura metálica: virado para o equador (sul verdadeiro, aqui no hemisfério norte), seja qual for o sentido das vertentes — numa vertente virada a nascente ou a poente, na vertente de trás, numa cobertura plana — inclinado à latitude; rode-o em <b>Orientação</b> (nascente −, poente +) e incline-o em <b>Inclinação</b> para ver o que cada grau custa ou rende, ou assente-o <b>Na vertente</b>, virado para a fachada principal. Numa fachada fica em consolas na parede exterior mais virada para o equador, sob o beirado, inclinado a partir da horizontal (90° fica rente à parede) — toma a orientação da própria parede, e as janelas ou portas por trás não são verificadas. <b>Tipo</b> fixa os valores: fotovoltaico monocristalino cerca de 20 % ou policristalino cerca de 16 % (kWp por m² é esse rendimento aos 1 000 W/m² do ensaio normalizado, IEC 61215), índice de desempenho 0,80; térmico plano (η0 0,78, a1 3,5 W/m²K, a2 0,015 W/m²K²) ou de tubos de vácuo (η0 0,55, a1 1,2, a2 0,008, na área bruta), lidos a 50 °C pela EN ISO 9806 — ou um <b>kit termossifão</b>: um ou dois colectores planos numa só fila com um depósito horizontal acima do seu bordo superior (150 L em 2 m², 300 L em 4 m²), a água aquecida a subir para ele sem bomba. Um kit lê-se contra a água quente que serve: um depósito por dia, 40 L por pessoa aquecidos 35 K (a convenção do REH — confirme no regulamento em vigor); o que os colectores captam para além do consumo de cada mês perde-se, pelo que o seu quadro dá o calor aproveitado e a <b>fracção solar</b> — a parte dessa água quente que o sol assegura. São valores típicos de catálogo — a ficha técnica real substitui-os. Os quadros dão os <b>kWh FV</b> e os <b>kWh de calor</b> do ano e a <b>potência de pico em kWp</b> do FV — a potência instalada que o licenciamento e as regras do autoconsumo contam — e a linha sob cada campo dá os seus valores, a produção específica (kWh/kWp·ano) e a parte do melhor que um colector desse tipo faria aqui, virado ao equador à melhor inclinação.';
 /* The Polish dictionary, final: every key the template carried, in Polish or dropped to its English */
 (() => { const F = {
+"Save ▾": "Zapisz ▾", "Export ▾": "Eksportuj ▾", "Construction ▸": "Konstrukcja ▸", "Save the study, to continue later": "Zapisz studium, by kontynuować później",
+"Take the model into CAD": "Przenieś model do CAD", "Continue to Construction Advisor with this study": "Przejdź do Construction Advisor z tym studium",
 "☀ Solar panels": "☀ Panele słoneczne", "Go to Solar collection, at the top of the column on the right": "Przejdź do sekcji Kolektory słoneczne, na górze kolumny po prawej",
 "Index": "Indeks", "The index of this tab — its parts are listed under the model": "Indeks tej zakładki — jego składniki są wymienione pod modelem",
 "No part can be scored yet — the readings below say what is missing.": "Żaden składnik nie ma jeszcze oceny — odczyty poniżej mówią, czego brakuje.",
@@ -34545,7 +34569,7 @@ PT_HINT['roof-solar-mount'] = '<b>Onde e como ficam os colectores.</b> Cada camp
 "{} triangles · {} × {} × {} m": "{} trójkątów · {} × {} × {} m",
 "{} closed outlines · {} × {} m — outline only, no surfaces to show": "{} zamkniętych obrysów · {} × {} m — sam obrys, brak powierzchni do pokazania",
 "No 3D faces (or closed outlines) found in that file — .obj needs f, .dxf needs 3DFACE or polyface meshes, .ifc needs triangulated facesets.": "Brak ścian 3D (albo zamkniętych obrysów) w tym pliku — .obj potrzebuje f, .dxf potrzebuje 3DFACE albo siatek polyface, .ifc potrzebuje triangulowanych facesetów.",
-"That extension is not imported — .obj, .dxf or .ifc, the formats Export 3D writes.": "To rozszerzenie nie jest importowane — .obj, .dxf albo .ifc, formaty, które pisze Eksport 3D.",
+"That extension is not imported — .obj, .dxf or .ifc, the formats Export writes.": "To rozszerzenie nie jest importowane — .obj, .dxf albo .ifc, formaty, które pisze Eksportuj.",
 "That file is too large to read in the browser ({} MB) — export a lighter mesh.": "Ten plik jest za duży, aby czytać go w przeglądarce ({} MB) — wyeksportuj lżejszą siatkę.",
 "That file could not be read — try exporting it again.": "Tego pliku nie dało się odczytać — spróbuj wyeksportować go jeszcze raz.",
 "Adopted — the plan takes {} × {} m, {} floors on Work through the design; the mesh shows in the 3D views.": "Przyjęto — plan bierze {} × {} m, {} piętra w Przejdź przez projekt; siatka pokazuje się w widokach 3D.",
@@ -34559,7 +34583,7 @@ PT_HINT['roof-solar-mount'] = '<b>Onde e como ficam os colectores.</b> Cada camp
 "The whole study: site, normals and every decision. Re-import it to carry on where it stopped.": "Całe badanie: działka, normy i wszystkie decyzje. Reimportuj je, aby kontynuować tam, gdzie stanęło.",
 "Every decision and every score, human-readable — the record for the studio.": "Wszystkie decyzje i oceny, czytelne dla człowieka — zapis dla pracowni.",
 "Study saved — re-import it on the setup page to continue": "Badanie zapisane — reimportuj je na stronie startowej, aby kontynuować",
-"That file is not a saved study — open a .json written by Save study.": "Ten plik to nie zapisane badanie — otwórz .json napisany przez Zapisz badanie.",
+"That file is not a saved study — open a .json written by Save.": "Ten plik to nie zapisane badanie — otwórz .json napisany przez Zapisz.",
 "That study’s normals are incomplete — check the boxes before going on.": "Normy tego badania są niepełne — sprawdź pola, zanim pójdziesz dalej.",
 "Study restored — opening the design where it stopped.": "Badanie odtworzone — otwieranie projektu tam, gdzie stanął.",
 "That file could not be read — try saving it again.": "Tego pliku nie dało się odczytać — spróbuj zapisać go jeszcze raz.",
@@ -36412,21 +36436,21 @@ const HELP_KB = [
     kw:'rotate turn zoom view orbit tilt top perspective reset drag mouse 3d obracać zoom widok pochylić góra perspektywa mysz przeciągnąć',
     t:{ en:'Turn, tilt and zoom the 3D view', pt:'Obracać, pochylać i powiększać widok 3D' },
     s:{ en:['Drag with the mouse: sideways turns the view, up and down tilts it (on the plan tab, drag open ground to turn the plate).','The buttons ↺ ↻ turn the model, ▲ ▼ tilt it, «Top» looks from above, «From S» and «From N» snap to a side, «−», «100%» and «+» zoom, «Perspective» switches perspective on, and «Reset» returns to the start.'],
-        pt:['Przeciągaj myszą: w bok obraca widok, w górę i w dół go pochyla (na zakładce rzutu przeciągnij wolny grunt, by obrócić płytę).','Przyciski ↺ ↻ obracają model, ▲ ▼ pochylają go, «Top» patrzy z góry, «From S» i «From N» ustawiają widok z boku, «−», «100%» i «+» powiększają, «Perspective» włącza perspektywę, a «Reset» wraca do początku.'] } },
+        pt:['Przeciągaj myszą: w bok obraca widok, w górę i w dół go pochyla (na zakładce rzutu przeciągnij wolny grunt, by obrócić płytę).','Przyciski ↺ ↻ obracają model, ▲ ▼ pochylają go, «Góra» patrzy z góry, «Od S» i «Od N» ustawiają widok z boku, «−», «100%» i «+» powiększają, «Perspektywa» włącza perspektywę, a «Resetuj» wraca do początku.'] } },
   { id:'save', tabs:'', go:'',
     kw:'save export download file study json cad ifc dxf obj revit blender png csv svg report zapisać zapisz eksport pobrać plik badanie raport',
     t:{ en:'Save or export the study', pt:'Zapisać lub wyeksportować badanie' },
-    s:{ en:['«Save study ▾» (at the top, with the tabs) offers «Study (.json)» — the whole study; re-import it on the first screen to carry on where you stopped — and «Decisions (.json)», a readable record of every decision and score.',
-            '«Export 3D ▾» takes the model into CAD: IFC, DXF, OBJ, JSON, or a Blender script.',
+    s:{ en:['«Save ▾» (top right, in the header) offers «Study (.json)» — the whole study; re-import it on the first screen to carry on where you stopped — and «Decisions (.json)», a readable record of every decision and score.',
+            '«Export ▾», beside it, takes the model into CAD: IFC, DXF, OBJ, JSON, or a Blender script.',
             'Each view has «PNG» and «CSV» buttons for the picture and its values; on «Draw the model» there are also «SVG», «DXF», «OBJ», «glTF» and «Report ▾».'],
-        pt:['«Save study ▾» (u góry, przy zakładkach) oferuje «Study (.json)» — całe badanie; zaimportuj je ponownie na pierwszym ekranie, by kontynuować — oraz «Decisions (.json)», czytelny zapis każdej decyzji i oceny.',
-            '«Export 3D ▾» przenosi model do CAD: IFC, DXF, OBJ, JSON albo skrypt Blendera.',
-            'Każdy widok ma przyciski «PNG» i «CSV» dla obrazu i wartości; w «Draw the model» są też «SVG», «DXF», «OBJ», «glTF» i «Report ▾».'] } },
+        pt:['«Zapisz ▾» (u góry po prawej, w nagłówku) oferuje «Badanie (.json)» — całe badanie; zaimportuj je ponownie na pierwszym ekranie, by kontynuować — oraz «Decyzje (.json)», czytelny zapis każdej decyzji i oceny.',
+            '«Eksportuj ▾», obok, przenosi model do CAD: IFC, DXF, OBJ, JSON albo skrypt Blendera.',
+            'Każdy widok ma przyciski «PNG» i «CSV» dla obrazu i wartości; w «Rysuj model» są też «SVG», «DXF», «OBJ», «glTF» i «Raport ▾».'] } },
   { id:'construction', tabs:'', go:'',
     kw:'construction advisor continue walls assembly u-value thermal next step konstrukcja przegrody ściany warstwy kontynuować dalej współczynnik',
     t:{ en:'Continue to the Construction Advisor', pt:'Przejść do Construction Advisor' },
-    s:{ en:['Press «Continue to Construction ▸» (at the top, with the tabs): the Construction Advisor opens in a new tab with your study, so the walls, roof and floors can be built up there.'],
-        pt:['Naciśnij «Continue to Construction ▸» (u góry, przy zakładkach): Construction Advisor otwiera się w nowej karcie z twoim badaniem, by tam zbudować ściany, dach i stropy.'] } },
+    s:{ en:['Press «Construction ▸» (top right, in the header): the Construction Advisor opens in a new tab with your study, so the walls, roof and floors can be built up there.'],
+        pt:['Naciśnij «Konstrukcja ▸» (u góry po prawej, w nagłówku): Construction Advisor otwiera się w nowej karcie z twoim badaniem, by tam zbudować ściany, dach i stropy.'] } },
   { id:'changesite', tabs:'', go:'',
     kw:'change site place location restart new another plot zmienić miejsce lokalizacja od nowa inna działka',
     t:{ en:'Change the place', pt:'Zmienić miejsce' },
