@@ -210,6 +210,10 @@ table.data tr.total td{border-top:1px solid var(--line); font-weight:600; color:
 .pill.empty{background:#f1f2ef; color:#7b838b}
 .pill.warn{background:#fdf1d3; color:#8a5a06}
 .pill.bad{background:#fbe6e6; color:#9f2420}
+/* the gallery of archetypes, at the head of the start page */
+.s-gallery{border:1px solid var(--line); border-left:3px solid var(--c3); border-radius:9px; background:var(--panel); padding:12px 16px 2px; margin:0 0 18px}
+#setup .s-gallery h6.archreg{font-size:15px; margin:0 0 2px; color:var(--ink)}
+#setup .s-site{scroll-margin-top:64px}   /* a house picked above brings the site into view below the header */
 /* ---------- One index per tab: the number in the panel's head, its parts under the model ---------- */
 .idxchip{display:inline-flex; align-items:baseline; gap:4px; flex:0 0 auto; font:inherit; background:var(--panel); border:1.5px solid currentColor; border-radius:6px; padding:1px 9px 2px; cursor:pointer; line-height:1.25; color:var(--muted)}
 .idxchip .lab{font-size:11px; color:var(--ink2)}
@@ -362,25 +366,25 @@ footer{border-top:1px solid var(--line); margin-top:26px; background:var(--wash)
 .foot a{color:var(--c1); text-decoration:none; border-bottom:1px solid rgba(37,99,235,.3)}
 .foot a:hover{border-bottom-color:var(--c1)}
 .foot-refs{margin-top:30px; padding-top:20px; border-top:1px solid var(--line)}
-.foot-refs ul{margin:0; padding:0; list-style:none; columns:2; column-gap:34px}
-@media(max-width:900px){.foot-refs ul{columns:1}}
+:is(.foot-refs, .s-gallery) ul{margin:0; padding:0; list-style:none; columns:2; column-gap:34px}
+@media(max-width:900px){:is(.foot-refs, .s-gallery) ul{columns:1}}
 body.in-study .foot-refs{display:none}
-.foot-refs h6.archreg{margin:14px 0 4px; font-size:12px; font-weight:650; color:var(--ink2)}
-.foot-refs ul.archlist{margin:0 0 6px}
-.foot-refs .archicons{display:flex; flex-wrap:wrap; gap:24px 46px; margin:8px 0 14px}   /* half an archetype between them, so each reads on its own */
-.foot-refs .archicons figure{margin:0; width:92px; display:flex; flex-direction:column; align-items:center; text-align:center}
-.foot-refs .archicons figcaption{font-size:9.5px; line-height:1.25; color:var(--muted); margin-top:2px}
+:is(.foot-refs, .s-gallery) h6.archreg{margin:14px 0 4px; font-size:12px; font-weight:650; color:var(--ink2)}
+:is(.foot-refs, .s-gallery) ul.archlist{margin:0 0 6px}
+:is(.foot-refs, .s-gallery) .archicons{display:flex; flex-wrap:wrap; gap:24px 46px; margin:8px 0 14px}   /* half an archetype between them, so each reads on its own */
+:is(.foot-refs, .s-gallery) .archicons figure{margin:0; width:92px; display:flex; flex-direction:column; align-items:center; text-align:center}
+:is(.foot-refs, .s-gallery) .archicons figcaption{font-size:9.5px; line-height:1.25; color:var(--muted); margin-top:2px}
 /* a hovered archetype grows to twice its size over its neighbours, so its details read */
-.foot-refs .archicons figure{position:relative}
-.foot-refs .archicons figure svg{transition:transform .18s ease, filter .18s ease; transform-origin:50% 60%; position:relative; z-index:1}
-.foot-refs .archicons figure:hover{z-index:5}
-.foot-refs .archicons figure:hover svg{transform:scale(2); z-index:5; filter:drop-shadow(0 6px 10px rgba(0,0,0,.18))}
-@media (hover:none){.foot-refs .archicons figure:hover svg{transform:none; filter:none}}
-.foot-refs li{
+:is(.foot-refs, .s-gallery) .archicons figure{position:relative}
+:is(.foot-refs, .s-gallery) .archicons figure svg{transition:transform .18s ease, filter .18s ease; transform-origin:50% 60%; position:relative; z-index:1}
+:is(.foot-refs, .s-gallery) .archicons figure:hover{z-index:5}
+:is(.foot-refs, .s-gallery) .archicons figure:hover svg{transform:scale(2); z-index:5; filter:drop-shadow(0 6px 10px rgba(0,0,0,.18))}
+@media (hover:none){:is(.foot-refs, .s-gallery) .archicons figure:hover svg{transform:none; filter:none}}
+:is(.foot-refs, .s-gallery) li{
   font-size:11.5px; color:var(--ink2); line-height:1.65; margin:0 0 9px;
   padding-left:20px; text-indent:-20px; break-inside:avoid;
 }
-.foot-refs i{font-style:italic}
+:is(.foot-refs, .s-gallery) i{font-style:italic}
 .foot-legal{
   margin-top:24px; padding-top:16px; border-top:1px solid var(--line);
   font-size:11.5px; color:var(--faint); line-height:1.65; max-width:96ch;
@@ -706,6 +710,9 @@ details.more[open] > summary{color:var(--ink)}
           orientation, compactness, roof, glazing, shading, the organisation of the plan and the movement of air —
           the decisions taken before any limit can be applied to them.</p>
       </div>
+      <!-- the houses built here, by district: the way most students come in, first on the page — a house picked here fills
+           the site and turns the study to the popular models -->
+      <section class="s-gallery"><div id="archBib"></div></section>
       <div class="setup-bench">
         <div class="s-site">
           <div class="gh" data-t="ghSite">The site</div>
@@ -975,8 +982,6 @@ details.more[open] > summary{color:var(--ink)}
     </div>
 
     <div class="foot-refs">
-      <h5 data-t="footArch">Archetypes bibliography</h5>
-      <div id="archBib"></div>
       <h5 style="margin-top:18px"><button type="button" class="refs-toggle" id="refsToggle" aria-expanded="false" aria-controls="refList"><span class="chev" aria-hidden="true">▸</span><span data-t="footMethods">Methods and sources</span></button></h5>
       <ul id="refList" hidden></ul>
     </div>
@@ -23599,7 +23604,8 @@ function vernPickModel(k, dist) {
   const s = initSetup.fromModel(k, dist);
   if (!s) { toast(VL({ en:'No place recorded for this house yet.', pt:'Dla tego domu nie zapisano jeszcze miejsca.' })); return; }
   const sg = document.querySelector('.s-site'); if (sg) sg.scrollIntoView({ behavior:'smooth', block:'start' }); else window.scrollTo(0, 0);
-  toast(VL(VERN_TYPES[k].name) + ' — ' + s.place + ' (' + s.nuts + '). ' + VL({ en:'Fine-tune the place, then work through the design.', pt:'Dopracuj miejsce, a potem przejdź przez projekt.' }));
+  toast(VL(VERN_TYPES[k].name) + ' — ' + s.place + ' (' + s.nuts + '). ' + (s.town ? VL({ en:'Set at the voivodeship’s main town: move it to the house’s own place, then work through the design.', pt:'Ustawiono w głównym mieście województwa: przenieś je na miejsce samego domu, potem przejdź przez projekt.' })
+    : VL({ en:'Fine-tune the place, then work through the design.', pt:'Dopracuj miejsce, a potem przejdź przez projekt.' })));
 }
 (() => { document.head.appendChild(el('style', { text:'.archicons figure.pick{cursor:pointer;border-radius:10px;transition:background .15s}'
   + '.archicons figure.pick:hover,.archicons figure.pick:focus-visible{background:rgba(0,0,0,.05);outline:2px solid var(--c3);outline-offset:2px}' })); })();
@@ -27608,7 +27614,14 @@ const VERN_SITES = {};
 /** True when S lies within 5 km of one of the model's recorded sites. */
 const vernBuiltAt = (k, S) => (VERN_SITES[k] || []).some(s => Math.hypot((s.lat - S.lat) * 111, (s.lon - S.lon) * 111 * Math.cos(s.lat * Math.PI / 180)) <= 5);
 /** The model's site in the voivodeship chosen on the board, else its first. */
-const vernSiteOf = (k, dist) => { const L = VERN_SITES[k] || []; return L.find(s => s.dist === dist) || L[0] || null; };
+/* this edition records no house's own place yet: a house picked on the board starts at the main town of the voivodeship
+   it was picked in (NUTS_REF), its altitude looked up — the student then moves it to the house's own place */
+const VOIV_TOWN = { 'Dolnośląskie':'Wrocław', 'Kujawsko-pomorskie':'Toruń', 'Lubelskie':'Lublin', 'Lubuskie':'Zielona Góra', 'Łódzkie':'Łódź',
+  'Małopolskie':'Kraków', 'Mazowieckie':'Warszawa', 'Opolskie':'Opole', 'Podkarpackie':'Rzeszów', 'Podlaskie':'Białystok', 'Pomorskie':'Gdańsk',
+  'Śląskie':'Katowice', 'Świętokrzyskie':'Kielce', 'Warmińsko-mazurskie':'Olsztyn', 'Wielkopolskie':'Poznań', 'Zachodniopomorskie':'Szczecin' };
+const vernSiteOf = (k, dist) => { const L = VERN_SITES[k] || []; const s = L.find(q => q.dist === dist) || L[0]; if (s) return s;
+  const d = NUTS_REF[dist] ? dist : (vDist(k) || []).find(x => NUTS_REF[x]);
+  return d ? { place:VOIV_TOWN[d] || d, nuts:d, lat:NUTS_REF[d][0], lon:NUTS_REF[d][1], alt:null, town:true } : null; };
 
 /* --- support structures round the house -------------------------------------
    Placed on Ventilation from the archetypes' own support structures (the
@@ -31259,8 +31272,9 @@ function initSetup() {
     if (!s) return false;
     if (NUTS_LIST.indexOf(s.nuts) >= 0) sel.value = s.nuts;
     fillConc(sel.value);
-    conc.value = s.place; lat.value = s.lat; lon.value = s.lon; alt.value = s.alt; altDirty = false;
+    conc.value = s.place; lat.value = s.lat; lon.value = s.lon; alt.value = s.alt === null ? '' : s.alt; altDirty = false;
     sub.textContent = s.place + ' → ' + sel.value;
+    if (s.alt === null) { const lb = $('#btnAltLookup'); if (lb) lb.click(); }   // a town's altitude, looked up
     setMethod('popular');
     STATE.pendingType = k;
     autoNormals(); refresh(); kickSetupMap();
@@ -36327,11 +36341,13 @@ const HELP_KB = [
   { id:'start', tabs:'setup', go:'',
     kw:'start begin new study place region voivodeship coordinates altitude setup open first zacząć zaczać rozpocząć nowe badanie miejsce województwo współrzędne wysokość pierwszy ekran',
     t:{ en:'Start a study', pt:'Zacząć badanie' },
-    s:{ en:['Name the place and pick its region; the coordinates and altitude fill in — correct them for your plot, or click the site map to place it.',
+    s:{ en:['To start from a house built here, pick it on «The archetypes by voivodeship», at the top of the page: its place fills in and the study turns to the popular models.',
+            'Or name the place and pick its region; the coordinates and altitude fill in — correct them for your plot, or click the site map to place it.',
             'Choose the building use and the type of intervention («New construction» or «Major renovation»).',
             'Choose the study approach: «Olgyay — bioclimatic» (the form follows the climate) or «Popular models» (you start from the house built at this place).',
             'Press «Work through the design».'],
-        pt:['Wpisz miejsce i wybierz województwo; współrzędne i wysokość uzupełnią się — popraw je dla swojej działki albo kliknij mapę, by ustawić miejsce.',
+        pt:['Aby zacząć od domu zbudowanego w tym miejscu, wybierz go w «Archetypy według województw», na górze strony: jego miejsce się uzupełni, a badanie przejdzie do modeli ludowych.',
+            'Albo wpisz miejsce i wybierz województwo; współrzędne i wysokość uzupełnią się — popraw je dla swojej działki albo kliknij mapę, by ustawić miejsce.',
             'Wybierz przeznaczenie budynku i rodzaj interwencji («New construction» lub «Major renovation»).',
             'Wybierz podejście do badania: «Olgyay — bioclimatic» (forma wynika z klimatu) albo «Popular models» (zaczynasz od domu budowanego w tym miejscu).',
             'Naciśnij «Work through the design».'] } },
