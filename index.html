@@ -12517,7 +12517,8 @@ function buildOpenings(host) {
         const q = fn.per[i], eu = EV(us[i]);
         /* the row names one floor, so it reads that floor's own opening — a door below and a window above are not averaged */
         const qw = isFinite(q.fw[FL]) ? q.fw[FL] : q.w, qa = isFinite(q.fa[FL]) ? q.fa[FL] : q.area;
-        const sillEff = eu.door ? 0.05 : unitSpanV(us[i], sill0, head0, FL, G.fh)[0];
+        /* the sill from the floor of its storey, as the typed box reads it — one reference for every height */
+        const sillEff = eu.door ? 0.05 : unitSpanV(us[i], sill0, head0, FL, G.fh)[0] - zFloor;
         r.m.textContent = fmt(qw, 2) + ' m · ' + fmt(qa, 2) + ' m² · '
           + (!eu.on ? '–' : String(Math.round(100 * (clamp(2 * H / Math.max(1, depth), 0, 1) + clamp(qw / 2.4, 0, 1)) / 2)))
           + (eu.on && eu.door ? ' · ' + t('door') : eu.on && eu.gel ? ' · ' + t('brick ventilation') : '')
@@ -12606,16 +12607,6 @@ function buildOpenings(host) {
           if (EV(u).door) { WV(u).up = 0; WV(u).gel = false; OPEN[curFace].laid = true; }
           buildUnitUI(); refreshOpenings();
         } });
-      /* the same two numbers on sliders, in metres: the typed boxes above follow */
-      const d0 = EV(u).on ? dimsOf(u, i) : null, mfmt = v => fmt(v, 2) + ' m';
-      const typed = (k, v) => { const q = unitBox.querySelectorAll('[data-k="' + k + '"]')[i]; if (q) q.value = +v.toFixed(2); };
-      const sh = d0 ? rangeCtl('Width', 0.3, Math.max(0.3, +d0.len.toFixed(2)), 0.05, +Math.min(d0.W, d0.len).toFixed(2), v => {
-        const d = dimsOf(u, i); if (!d) return; setPlace(u, d.left ? d.a + d.W - v : d.a, v); typed('w', v); updateTexts(); refreshOpenings();
-      }, mfmt) : null;
-      /* every window stands on its own anchor: sliding it along the wall moves nothing else — the drag's black node does the same */
-      const ps = d0 ? rangeCtl('From the left corner', 0, Math.max(0.05, +d0.len.toFixed(2)), 0.05, +cornerOf(d0).toFixed(2), v => {
-        const d = dimsOf(u, i); if (!d) return; setPlace(u, edgeOf(d, clamp(v, 0, d.len - d.W)), d.W); typed('x', v); updateTexts(); refreshOpenings();
-      }, mfmt) : null;
       /* a lone window resizes too: shrinking it frees wall to compose with */
       const r = { m:el('div', { class:'hint' }) };
       const mvL = el('button', { class:'btn small', text:'\u2039', title:t('Move window to the previous face'), 'aria-label':t('Move window to the previous face'), onclick:() => stepFace(i, -1) });
@@ -12628,17 +12619,15 @@ function buildOpenings(host) {
       unitBox.appendChild(line);
       const dm = dimsRow(u, i);
       if (dm) unitBox.appendChild(dm);
-      if (sh) unitBox.appendChild(sh);
-      if (ps) unitBox.appendChild(ps);
     });
-    const minus = el('button', { class:'btn small', text:'\u2212', title:t('One window fewer'), 'aria-label':t('One window fewer'), onclick:() => {
+    const minus = el('button', { class:'btn small', text:'\u2212 window', title:t('One window fewer'), 'aria-label':t('One window fewer'), onclick:() => {
       const us = faceUnits(curFace);
       if (!us.length) return;
       us.pop();
       OPEN[curFace].laid = true;
       buildUnitUI(); refreshOpenings();
     } });
-    const plus = el('button', { class:'btn small', text:'+', title:t('One window more'), 'aria-label':t('One window more'), onclick:() => {
+    const plus = el('button', { class:'btn small solid', text:'+ window', title:t('One window more'), 'aria-label':t('One window more'), onclick:() => {
       let us = faceUnits(curFace);
       if (us.length > 5) { toast(t('No room for more windows on this side')); return; }
       const sgg = refWall(curFace), bnd = sgg && segWindow(sgg, G);
@@ -12677,8 +12666,9 @@ function buildOpenings(host) {
     const nU = faceUnits(curFace).length;
     if (nU < 1) minus.disabled = true;
     if (nU > 5) plus.disabled = true;
-    const row = el('div', { class:'srcrow' }, [minus, plus]);
-    unitBox.appendChild(row);
+    /* at the head of the list, not under it: adding a window is the first thing done here */
+    const row = el('div', { class:'srcrow' }, [plus, minus]);
+    unitBox.insertBefore(row, built);
     updateTexts();
   }
   buildUnitUI();
@@ -34188,6 +34178,7 @@ Object.assign(PT, {
 PT_HINT['roof-solar-mount'] = '<b>Onde e como ficam os colectores.</b> Cada campo — fotovoltaico, térmico ou ambos — pode ser <b>montado na cobertura</b> ou <b>numa fachada</b>. Na cobertura fica, por omissão, numa estrutura metálica: virado para o equador (sul verdadeiro, aqui no hemisfério norte), seja qual for o sentido das vertentes — numa vertente virada a nascente ou a poente, na vertente de trás, numa cobertura plana — inclinado à latitude; rode-o em <b>Orientação</b> (nascente −, poente +) e incline-o em <b>Inclinação</b> para ver o que cada grau custa ou rende, ou assente-o <b>Na vertente</b>, virado para a fachada principal. Numa fachada fica em consolas na parede exterior mais virada para o equador, sob o beirado, inclinado a partir da horizontal (90° fica rente à parede) — toma a orientação da própria parede, e as janelas ou portas por trás não são verificadas. <b>Tipo</b> fixa os valores: fotovoltaico monocristalino cerca de 20 % ou policristalino cerca de 16 % (kWp por m² é esse rendimento aos 1 000 W/m² do ensaio normalizado, IEC 61215), índice de desempenho 0,80; térmico plano (η0 0,78, a1 3,5 W/m²K, a2 0,015 W/m²K²) ou de tubos de vácuo (η0 0,55, a1 1,2, a2 0,008, na área bruta), lidos a 50 °C pela EN ISO 9806 — ou um <b>kit termossifão</b>: um ou dois colectores planos numa só fila com um depósito horizontal acima do seu bordo superior (150 L em 2 m², 300 L em 4 m²), a água aquecida a subir para ele sem bomba. Um kit lê-se contra a água quente que serve: um depósito por dia, 40 L por pessoa aquecidos 35 K (a convenção do REH — confirme no regulamento em vigor); o que os colectores captam para além do consumo de cada mês perde-se, pelo que o seu quadro dá o calor aproveitado e a <b>fracção solar</b> — a parte dessa água quente que o sol assegura. São valores típicos de catálogo — a ficha técnica real substitui-os. Os quadros dão os <b>kWh FV</b> e os <b>kWh de calor</b> do ano e a <b>potência de pico em kWp</b> do FV — a potência instalada que o licenciamento e as regras do autoconsumo contam — e a linha sob cada campo dá os seus valores, a produção específica (kWh/kWp·ano) e a parte do melhor que um colector desse tipo faria aqui, virado ao equador à melhor inclinação.';
 /* The Polish dictionary, final: every key the template carried, in Polish or dropped to its English */
 (() => { const F = {
+"+ window": "+ okno", "\u2212 window": "\u2212 okno",
 "Save ▾": "Zapisz ▾", "Export ▾": "Eksportuj ▾", "Construction ▸": "Konstrukcja ▸", "Save the study, to continue later": "Zapisz studium, by kontynuować później",
 "Take the model into CAD": "Przenieś model do CAD", "Continue to Construction Advisor with this study": "Przejdź do Construction Advisor z tym studium",
 "☀ Solar panels": "☀ Panele słoneczne", "Go to Solar collection, at the top of the column on the right": "Przejdź do sekcji Kolektory słoneczne, na górze kolumny po prawej",
