@@ -1,0 +1,1624 @@
+{
+  "app": "Architecture Advisor 2 PL",
+  "kind": "architecture-advisor-study",
+  "version": "2.0.0-alpha.1",
+  "exported": "2026-12-08T16:56:02.961Z",
+  "site": {
+    "place": null,
+    "nuts": "Mazowieckie",
+    "lat": 52.23,
+    "lon": 21.01,
+    "alt": 111,
+    "use": "hab",
+    "operation": "new",
+    "method": "popular"
+  },
+  "clim": {
+    "t": [
+      -1.5,
+      -0.4,
+      3.2,
+      9.2,
+      14.3,
+      17.7,
+      19.7,
+      19.1,
+      14,
+      8.7,
+      3.8,
+      -0.1
+    ],
+    "p": [
+      31,
+      29.8,
+      29,
+      35.1,
+      55.6,
+      63.9,
+      82.2,
+      60.6,
+      50.4,
+      40.2,
+      36,
+      36.1
+    ],
+    "source": "Blend of Warszawa/Okęcie 7 km · Łódź/Lublinek 125 km · Lublin/Radawiec 147 km — IDW, IMGW 1991–2020",
+    "mode": "blend"
+  },
+  "env": {
+    "plot": null,
+    "doy": 172,
+    "h": 12,
+    "map": "sat",
+    "view": "SW",
+    "az": 225,
+    "wide": false,
+    "nb": true
+  },
+  "mass": {
+    "L": 12,
+    "D": 10,
+    "rot": 180,
+    "fl": 2,
+    "fh": 2.8,
+    "col": null,
+    "form": "rect",
+    "wing": null,
+    "patio": {
+      "on": false,
+      "w": 4,
+      "d": 3,
+      "cx": 0,
+      "cy": 0
+    },
+    "balc": [],
+    "rstair": [],
+    "raise": {
+      "on": false,
+      "h": 0.9,
+      "kind": "plinth"
+    }
+  },
+  "roof": {
+    "n": 2,
+    "th": 38,
+    "col": null,
+    "divAxis": "long",
+    "divSel": -1,
+    "sol": {
+      "pv": {
+        "on": false,
+        "cols": 4,
+        "rows": 2,
+        "pmode": "lat",
+        "mount": "roof",
+        "kind": "mono",
+        "dev": 0,
+        "tilt": null,
+        "ftilt": 70,
+        "slope": null,
+        "dx": 0,
+        "dy": 0
+      },
+      "th": {
+        "on": false,
+        "cols": 2,
+        "rows": 1,
+        "pmode": "lat",
+        "mount": "roof",
+        "kind": "flat",
+        "dev": 0,
+        "tilt": null,
+        "ftilt": 70,
+        "slope": null,
+        "dx": 0,
+        "dy": 0
+      },
+      "sel": null
+    },
+    "roofSel": -1,
+    "divUser": false,
+    "zones": [
+      {
+        "f0": 0,
+        "f1": 1,
+        "n": 2,
+        "th": 38,
+        "rot": 0,
+        "bei": {
+          "on": true,
+          "ends": true,
+          "dS": 0.8,
+          "dN": 0.8,
+          "dE": 0.8,
+          "dW": 0.8
+        },
+        "canopy": {
+          "f": "S",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "d": 3,
+          "p": 0,
+          "drop": 0.15
+        },
+        "chim": {
+          "on": true,
+          "fam": "komorowy",
+          "picked": true,
+          "x": 0,
+          "y": 0
+        }
+      }
+    ]
+  },
+  "open": {
+    "S": {
+      "wwr": 0.06000000000000001,
+      "sillZ": 0.9,
+      "headZ": 1.9,
+      "units": [
+        {
+          "on": true,
+          "frac": 0.09130000000000002,
+          "pos": 0.12086956521739124,
+          "off": 0,
+          "floors": [
+            {
+              "on": true,
+              "frac": 0.09130434782608696,
+              "pos": 0.12086956521739124,
+              "off": 0,
+              "door": false,
+              "gel": false,
+              "ht": 1
+            },
+            {
+              "on": true,
+              "frac": 0.09130434782608696,
+              "pos": 0.1739130434782608,
+              "off": 0,
+              "door": false,
+              "gel": false,
+              "ht": 1
+            }
+          ],
+          "door": false,
+          "up": 0,
+          "gel": false
+        },
+        {
+          "on": true,
+          "frac": 0.00010000000000000003,
+          "pos": 0.5958695652173912,
+          "off": 0,
+          "floors": [
+            {
+              "on": true,
+              "frac": 0.0815217391304348,
+              "pos": 0.5958695652173912,
+              "off": 0,
+              "door": true,
+              "gel": false,
+              "ht": 2
+            },
+            {
+              "on": true,
+              "frac": 0.0815217391304348,
+              "pos": 0.5,
+              "off": 0,
+              "door": true,
+              "gel": false,
+              "ht": 2.18
+            }
+          ],
+          "door": true,
+          "up": 0,
+          "gel": false
+        },
+        {
+          "on": true,
+          "frac": 0.09130000000000002,
+          "pos": 0.8791304347826088,
+          "off": 0,
+          "floors": [
+            {
+              "on": true,
+              "frac": 0.09130434782608696,
+              "pos": 0.8791304347826088,
+              "off": 0,
+              "door": false,
+              "gel": false,
+              "ht": 1
+            },
+            {
+              "on": true,
+              "frac": 0.09130434782608696,
+              "pos": 0.8260869565217392,
+              "off": 0,
+              "door": false,
+              "gel": false,
+              "ht": 1
+            }
+          ],
+          "door": false,
+          "up": 0,
+          "gel": false
+        }
+      ],
+      "ovD": 0,
+      "ovN": 1,
+      "ovL": 0,
+      "ovR": 0,
+      "finD": 0,
+      "finN": 0,
+      "finSide": "both",
+      "sel": -1,
+      "bandM": 11.04
+    },
+    "N": {
+      "wwr": 0.05142857142857143,
+      "sillZ": 0.9,
+      "headZ": 1.9,
+      "units": [
+        {
+          "on": true,
+          "frac": 0.07830000000000001,
+          "pos": 0.37217391304347824,
+          "off": 0,
+          "floors": [
+            {
+              "on": true,
+              "frac": 0.0782608695652174,
+              "pos": 0.37217391304347824,
+              "off": 0,
+              "door": false,
+              "gel": false,
+              "ht": 1
+            },
+            {
+              "on": true,
+              "frac": 0.0782608695652174,
+              "pos": 0.14217391304347823,
+              "off": 0,
+              "door": false,
+              "gel": false,
+              "ht": 1
+            }
+          ],
+          "door": false,
+          "up": 0,
+          "gel": false
+        },
+        {
+          "on": true,
+          "frac": 0.07830000000000001,
+          "pos": 0.5958695652173912,
+          "off": 0,
+          "floors": [
+            {
+              "on": true,
+              "frac": 0.0782608695652174,
+              "pos": 0.5958695652173912,
+              "off": 0,
+              "door": false,
+              "gel": false,
+              "ht": 1
+            },
+            {
+              "on": true,
+              "frac": 0.0782608695652174,
+              "pos": 0.857826086956522,
+              "off": 0,
+              "door": false,
+              "gel": false,
+              "ht": 1
+            }
+          ],
+          "door": false,
+          "up": 0,
+          "gel": false
+        }
+      ],
+      "ovD": 0,
+      "ovN": 1,
+      "ovL": 0,
+      "ovR": 0,
+      "finD": 0,
+      "finN": 0,
+      "finSide": "both",
+      "sel": -1,
+      "bandM": 11.04
+    },
+    "E": {
+      "wwr": 0.06428571428571427,
+      "sillZ": 0.9,
+      "headZ": 1.9,
+      "units": [
+        {
+          "on": true,
+          "frac": 0.09780000000000003,
+          "pos": 0.28260869565217384,
+          "off": 0,
+          "floors": [
+            {
+              "on": true,
+              "frac": 0.09782608695652174,
+              "pos": 0.28260869565217384,
+              "off": 0,
+              "door": false,
+              "gel": false,
+              "ht": 1
+            },
+            {
+              "on": true,
+              "frac": 0.09782608695652174,
+              "pos": 0.28260869565217384,
+              "off": 0,
+              "door": false,
+              "gel": false,
+              "ht": 1
+            }
+          ],
+          "door": false,
+          "up": 0,
+          "gel": false
+        },
+        {
+          "on": true,
+          "frac": 0.09780000000000003,
+          "pos": 0.717391304347826,
+          "off": 0,
+          "floors": [
+            {
+              "on": true,
+              "frac": 0.09782608695652174,
+              "pos": 0.717391304347826,
+              "off": 0,
+              "door": false,
+              "gel": false,
+              "ht": 1
+            },
+            {
+              "on": true,
+              "frac": 0.09782608695652174,
+              "pos": 0.717391304347826,
+              "off": 0,
+              "door": false,
+              "gel": false,
+              "ht": 1
+            }
+          ],
+          "door": false,
+          "up": 0,
+          "gel": false
+        }
+      ],
+      "ovD": 0,
+      "ovN": 1,
+      "ovL": 0,
+      "ovR": 0,
+      "finD": 0,
+      "finN": 0,
+      "finSide": "both",
+      "sel": -1,
+      "bandM": 9.2
+    },
+    "W": {
+      "wwr": 0.03214285714285715,
+      "sillZ": 0.9,
+      "headZ": 1.9,
+      "units": [
+        {
+          "on": true,
+          "frac": 0.09780000000000003,
+          "pos": 0.5,
+          "off": 0,
+          "floors": [
+            {
+              "on": true,
+              "frac": 0.09782608695652174,
+              "pos": 0.5,
+              "off": 0,
+              "door": false,
+              "gel": false,
+              "ht": 1
+            },
+            {
+              "on": true,
+              "frac": 0.09782608695652174,
+              "pos": 0.5,
+              "off": 0,
+              "door": false,
+              "gel": false,
+              "ht": 1
+            }
+          ],
+          "door": false,
+          "up": 0,
+          "gel": false
+        }
+      ],
+      "ovD": 0,
+      "ovN": 1,
+      "ovL": 0,
+      "ovR": 0,
+      "finD": 0,
+      "finN": 0,
+      "finSide": "both",
+      "sel": -1,
+      "bandM": 9.2
+    },
+    "C": {
+      "wwr": 0.3,
+      "sillZ": 0.9,
+      "headZ": 2.1,
+      "ovD": 0,
+      "ovN": 1,
+      "ovL": 0,
+      "ovR": 0,
+      "finD": 0,
+      "finN": 0,
+      "finSide": "both",
+      "units": [
+        {
+          "on": true,
+          "frac": 1,
+          "off": 0,
+          "up": 0,
+          "gel": false,
+          "pos": 0.5
+        }
+      ],
+      "sel": -1
+    }
+  },
+  "sunsp": {
+    "on": false,
+    "face": "S",
+    "depth": 2.2,
+    "widthFrac": 0.6
+  },
+  "rwin": {
+    "size": "78x140",
+    "cw": 0.78,
+    "ch": 1.4,
+    "per": {},
+    "s": 0,
+    "n": 0,
+    "e": 0,
+    "w": 0,
+    "sF": 0.5,
+    "nF": 0.5,
+    "eF": 0.35,
+    "wF": 0.35,
+    "fX": 0
+  },
+  "turb": {
+    "on": false,
+    "diam": 2,
+    "hub": 9,
+    "x": 16,
+    "y": 10
+  },
+  "veg": [],
+  "walls": [],
+  "water": [],
+  "waterAir": null,
+  "stackDT": 3,
+  "render": {
+    "prompt": "timber walls, timber roof, white door"
+  },
+  "vern": {
+    "sk": "52.2300,21.0100",
+    "face": "auto",
+    "type": null,
+    "open": {},
+    "vm": {
+      "v": 1,
+      "type": "pl-swidermajer",
+      "vols": [
+        {
+          "id": "v7u8y",
+          "name": {
+            "en": "Main body",
+            "pt": "Bryła główna"
+          },
+          "kind": "rect",
+          "x": 0,
+          "y": 0,
+          "L": 12,
+          "D": 10,
+          "fl": 2,
+          "fh": 2.8,
+          "raise": 0,
+          "roof": {
+            "type": "gable",
+            "th": 38,
+            "bei": 0.8,
+            "mat": "timber",
+            "ridge": "auto",
+            "par": 0,
+            "cells": 2,
+            "beirado": 1
+          },
+          "wall": {
+            "mat": "timber",
+            "barra": null,
+            "cunhais": false,
+            "frames": null,
+            "buttress": 0,
+            "c": "#EBE8E1"
+          },
+          "open": {
+            "S": [
+              {
+                "t": "w",
+                "pos": 0.1512,
+                "w": 1.008,
+                "h": 1,
+                "fl": 0
+              },
+              {
+                "t": "w",
+                "pos": 0.2,
+                "w": 1.008,
+                "h": 1,
+                "fl": 1
+              },
+              {
+                "t": "d",
+                "pos": 0.5882,
+                "w": 0.9,
+                "h": 2,
+                "fl": 0
+              },
+              {
+                "t": "v",
+                "pos": 0.5,
+                "w": 0.9,
+                "h": 2.18,
+                "fl": 1
+              },
+              {
+                "t": "w",
+                "pos": 0.8488,
+                "w": 1.008,
+                "h": 1,
+                "fl": 0
+              },
+              {
+                "t": "w",
+                "pos": 0.8,
+                "w": 1.008,
+                "h": 1,
+                "fl": 1
+              }
+            ],
+            "E": [
+              {
+                "t": "w",
+                "pos": 0.3,
+                "w": 0.8999999999999999,
+                "h": 1,
+                "fl": 0
+              },
+              {
+                "t": "w",
+                "pos": 0.3,
+                "w": 0.8999999999999999,
+                "h": 1,
+                "fl": 1
+              },
+              {
+                "t": "w",
+                "pos": 0.7,
+                "w": 0.8999999999999999,
+                "h": 1,
+                "fl": 0
+              },
+              {
+                "t": "w",
+                "pos": 0.7,
+                "w": 0.8999999999999999,
+                "h": 1,
+                "fl": 1
+              }
+            ],
+            "N": [
+              {
+                "t": "w",
+                "pos": 0.3824,
+                "w": 0.864,
+                "h": 1,
+                "fl": 0
+              },
+              {
+                "t": "w",
+                "pos": 0.1708,
+                "w": 0.864,
+                "h": 1,
+                "fl": 1
+              },
+              {
+                "t": "w",
+                "pos": 0.5882,
+                "w": 0.864,
+                "h": 1,
+                "fl": 0
+              },
+              {
+                "t": "w",
+                "pos": 0.8292,
+                "w": 0.864,
+                "h": 1,
+                "fl": 1
+              }
+            ],
+            "W": [
+              {
+                "t": "w",
+                "pos": 0.5,
+                "w": 0.8999999999999999,
+                "h": 1,
+                "fl": 0
+              },
+              {
+                "t": "w",
+                "pos": 0.5,
+                "w": 0.8999999999999999,
+                "h": 1,
+                "fl": 1
+              }
+            ]
+          }
+        }
+      ],
+      "els": [
+        {
+          "t": "gallery",
+          "vol": 0,
+          "face": "S",
+          "kind": "corrida",
+          "pos": 0.5,
+          "w": 10,
+          "d": 2.2,
+          "floor": 1
+        },
+        {
+          "t": "alpendre",
+          "vol": 0,
+          "face": "E",
+          "pos": 0.5,
+          "w": 6,
+          "d": 2.4
+        },
+        {
+          "t": "chimney",
+          "vol": 0,
+          "kind": "box",
+          "u": 0.5,
+          "v": 0.5,
+          "h": 1.4
+        }
+      ],
+      "court": {
+        "on": false,
+        "x": 0,
+        "y": -6,
+        "L": 16,
+        "D": 12,
+        "h": 2,
+        "gate": {
+          "face": "S",
+          "pos": 0.5,
+          "w": 3
+        }
+      },
+      "row": {
+        "n": 1
+      },
+      "rooms0": [
+        {
+          "n": {
+            "en": "Veranda room",
+            "pt": "Pokój werandowy",
+            "pl": "Pokój werandowy"
+          },
+          "x": -4.235294117647059,
+          "y": 0,
+          "w": 3.129411764705882,
+          "d": 9.1,
+          "fl": 0
+        },
+        {
+          "n": {
+            "en": "Hall (sień)",
+            "pt": "Sień",
+            "pl": "Sień"
+          },
+          "x": -1.4117647058823537,
+          "y": 0,
+          "w": 1.717647058823529,
+          "d": 9.1,
+          "fl": 0
+        },
+        {
+          "n": {
+            "en": "Kitchen",
+            "pt": "Kuchnia",
+            "pl": "Kuchnia"
+          },
+          "x": 1.0588235294117643,
+          "y": 0,
+          "w": 2.423529411764706,
+          "d": 9.1,
+          "fl": 0
+        },
+        {
+          "n": {
+            "en": "Dining room",
+            "pt": "Jadalnia",
+            "pl": "Jadalnia"
+          },
+          "x": 4.235294117647059,
+          "y": 0,
+          "w": 3.129411764705882,
+          "d": 9.1,
+          "fl": 0
+        },
+        {
+          "n": {
+            "en": "Chamber (alkierz)",
+            "pt": "Sypialnia",
+            "pl": "Sypialnia"
+          },
+          "x": -4,
+          "y": 0,
+          "w": 3.6,
+          "d": 9.1,
+          "fl": 1
+        },
+        {
+          "n": {
+            "en": "Chamber (alkierz)",
+            "pt": "Sypialnia",
+            "pl": "Sypialnia"
+          },
+          "x": 0,
+          "y": 0,
+          "w": 3.6,
+          "d": 9.1,
+          "fl": 1
+        },
+        {
+          "n": {
+            "en": "Chamber (alkierz)",
+            "pt": "Sypialnia",
+            "pl": "Sypialnia"
+          },
+          "x": 4,
+          "y": 0,
+          "w": 3.6,
+          "d": 9.1,
+          "fl": 1
+        }
+      ]
+    },
+    "rooms": [
+      {
+        "n": {
+          "en": "Veranda room",
+          "pt": "Pokój werandowy",
+          "pl": "Pokój werandowy"
+        },
+        "x": -4.235294117647059,
+        "y": 0,
+        "w": 3.129411764705882,
+        "d": 9.1,
+        "fl": 0
+      },
+      {
+        "n": {
+          "en": "Hall (sień)",
+          "pt": "Sień",
+          "pl": "Sień"
+        },
+        "x": -1.4117647058823537,
+        "y": 0,
+        "w": 1.717647058823529,
+        "d": 9.1,
+        "fl": 0
+      },
+      {
+        "n": {
+          "en": "Kitchen",
+          "pt": "Kuchnia",
+          "pl": "Kuchnia"
+        },
+        "x": 1.0588235294117643,
+        "y": 0,
+        "w": 2.423529411764706,
+        "d": 9.1,
+        "fl": 0
+      },
+      {
+        "n": {
+          "en": "Dining room",
+          "pt": "Jadalnia",
+          "pl": "Jadalnia"
+        },
+        "x": 4.235294117647059,
+        "y": 0,
+        "w": 3.129411764705882,
+        "d": 9.1,
+        "fl": 0
+      },
+      {
+        "n": {
+          "en": "Chamber (alkierz)",
+          "pt": "Sypialnia",
+          "pl": "Sypialnia"
+        },
+        "x": -4,
+        "y": 0,
+        "w": 3.6,
+        "d": 9.1,
+        "fl": 1
+      },
+      {
+        "n": {
+          "en": "Chamber (alkierz)",
+          "pt": "Sypialnia",
+          "pl": "Sypialnia"
+        },
+        "x": 0,
+        "y": 0,
+        "w": 3.6,
+        "d": 9.1,
+        "fl": 1
+      },
+      {
+        "n": {
+          "en": "Chamber (alkierz)",
+          "pt": "Sypialnia",
+          "pl": "Sypialnia"
+        },
+        "x": 4,
+        "y": 0,
+        "w": 3.6,
+        "d": 9.1,
+        "fl": 1
+      }
+    ],
+    "roomsType": "pl-swidermajer",
+    "sync": {
+      "type": "pl-swidermajer",
+      "wi": 0,
+      "a": {
+        "dims": "[12,10,2,2.8,0]",
+        "roof": "[[\"gable\",38,0.8,\"auto\"]]",
+        "open": {
+          "S": "[[{\"t\":\"w\",\"pos\":0.1512,\"w\":1.008,\"h\":1,\"fl\":0},{\"t\":\"w\",\"pos\":0.2,\"w\":1.008,\"h\":1,\"fl\":1},{\"t\":\"d\",\"pos\":0.5882,\"w\":0.9,\"h\":2,\"fl\":0},{\"t\":\"v\",\"pos\":0.5,\"w\":0.9,\"h\":2.18,\"fl\":1},{\"t\":\"w\",\"pos\":0.8488,\"w\":1.008,\"h\":1,\"fl\":0},{\"t\":\"w\",\"pos\":0.8,\"w\":1.008,\"h\":1,\"fl\":1}]]",
+          "E": "[[{\"t\":\"w\",\"pos\":0.3,\"w\":0.8999999999999999,\"h\":1,\"fl\":0},{\"t\":\"w\",\"pos\":0.3,\"w\":0.8999999999999999,\"h\":1,\"fl\":1},{\"t\":\"w\",\"pos\":0.7,\"w\":0.8999999999999999,\"h\":1,\"fl\":0},{\"t\":\"w\",\"pos\":0.7,\"w\":0.8999999999999999,\"h\":1,\"fl\":1}]]",
+          "N": "[[{\"t\":\"w\",\"pos\":0.3824,\"w\":0.864,\"h\":1,\"fl\":0},{\"t\":\"w\",\"pos\":0.1708,\"w\":0.864,\"h\":1,\"fl\":1},{\"t\":\"w\",\"pos\":0.5882,\"w\":0.864,\"h\":1,\"fl\":0},{\"t\":\"w\",\"pos\":0.8292,\"w\":0.864,\"h\":1,\"fl\":1}]]",
+          "W": "[[{\"t\":\"w\",\"pos\":0.5,\"w\":0.8999999999999999,\"h\":1,\"fl\":0},{\"t\":\"w\",\"pos\":0.5,\"w\":0.8999999999999999,\"h\":1,\"fl\":1}]]"
+        },
+        "els": "[{\"t\":\"gallery\",\"vol\":0,\"face\":\"S\",\"kind\":\"corrida\",\"pos\":0.5,\"w\":10,\"d\":2.2,\"floor\":1}]",
+        "chim": "[[0.5,0.5,\"box\"]]",
+        "mat": "[\"timber\",\"timber\",\"\",\"\"]"
+      },
+      "b": {
+        "dims": "[12,10,2,2.8,0]",
+        "roof": "[[2,38,0]]",
+        "open": {
+          "S": "[{\"t\":\"w\",\"fl\":0,\"pos\":0.151,\"w\":1.01,\"h\":1},{\"t\":\"d\",\"fl\":0,\"pos\":0.588,\"w\":0.9,\"h\":2},{\"t\":\"w\",\"fl\":0,\"pos\":0.849,\"w\":1.01,\"h\":1},{\"t\":\"w\",\"fl\":1,\"pos\":0.2,\"w\":1.01,\"h\":1},{\"t\":\"d\",\"fl\":1,\"pos\":0.5,\"w\":0.9,\"h\":2.18},{\"t\":\"w\",\"fl\":1,\"pos\":0.8,\"w\":1.01,\"h\":1}]",
+          "E": "[{\"t\":\"w\",\"fl\":0,\"pos\":0.3,\"w\":0.9,\"h\":1},{\"t\":\"w\",\"fl\":0,\"pos\":0.7,\"w\":0.9,\"h\":1},{\"t\":\"w\",\"fl\":1,\"pos\":0.3,\"w\":0.9,\"h\":1},{\"t\":\"w\",\"fl\":1,\"pos\":0.7,\"w\":0.9,\"h\":1}]",
+          "N": "[{\"t\":\"w\",\"fl\":0,\"pos\":0.382,\"w\":0.86,\"h\":1},{\"t\":\"w\",\"fl\":0,\"pos\":0.588,\"w\":0.86,\"h\":1},{\"t\":\"w\",\"fl\":1,\"pos\":0.171,\"w\":0.86,\"h\":1},{\"t\":\"w\",\"fl\":1,\"pos\":0.829,\"w\":0.86,\"h\":1}]",
+          "W": "[{\"t\":\"w\",\"fl\":0,\"pos\":0.5,\"w\":0.9,\"h\":1},{\"t\":\"w\",\"fl\":1,\"pos\":0.5,\"w\":0.9,\"h\":1}]"
+        },
+        "balc": "[]",
+        "chim": "[[0,0,\"komorowy\"]]",
+        "mat": "[\"whitewash\",\"\"]"
+      }
+    },
+    "applied": true,
+    "bodyStudy": {},
+    "work": 0
+  },
+  "mesh": null,
+  "readout": {
+    "app": "Architecture Advisor 2 PL",
+    "version": "2.0.0-alpha.1",
+    "exported": "2026-12-08T16:56:02.964Z",
+    "site": {
+      "place": null,
+      "nuts": "Mazowieckie",
+      "lat": 52.23,
+      "lon": 21.01,
+      "alt": 111,
+      "use": "hab",
+      "operation": "new",
+      "plot": null,
+      "koppen": "Dfb",
+      "normalsSource": "Blend of Warszawa/Okęcie 7 km · Łódź/Lublinek 125 km · Lublin/Radawiec 147 km — IDW, IMGW 1991–2020"
+    },
+    "decisions": {
+      "plan": {
+        "length": 12,
+        "depth": 10,
+        "mainFacadeAzimuth": 180,
+        "floors": 2,
+        "floorHeight": 2.8,
+        "form": "rect",
+        "wing": null,
+        "patio": null,
+        "balconies": [],
+        "planArea": 120,
+        "wallColour": null
+      },
+      "roof": {
+        "type": "gable",
+        "pitch": 38,
+        "divisionAxis": "long side",
+        "zones": [
+          {
+            "part": "A",
+            "type": "gable",
+            "pitch": 38,
+            "from": 0,
+            "to": 1
+          }
+        ],
+        "roofColour": null,
+        "parapets": [],
+        "beirados": [
+          {
+            "roof": 1,
+            "projectionS": 0.8,
+            "projectionN": 0.8,
+            "projectionE": 0.8,
+            "projectionW": 0.8,
+            "gables": true
+          }
+        ],
+        "chimneys": [
+          {
+            "roof": 1,
+            "family": "komorowy",
+            "origin": "Warmia and Masuria, Kurpie, Podlasie, the Lublin land",
+            "x": 0,
+            "y": 0,
+            "heightAboveRoof": null,
+            "widthEW": 1.26,
+            "widthSN": 0.9,
+            "sidePitch": null
+          }
+        ],
+        "solar": null
+      },
+      "openings": {
+        "S": {
+          "wwr": 0.06000000000000001,
+          "sillZ": 0.9,
+          "headZ": 1.9,
+          "units": [
+            {
+              "on": true,
+              "frac": 0.09130000000000002,
+              "pos": 0.12086956521739124,
+              "off": 0,
+              "floors": [
+                {
+                  "on": true,
+                  "frac": 0.09130434782608696,
+                  "pos": 0.12086956521739124,
+                  "off": 0,
+                  "door": false,
+                  "gel": false,
+                  "ht": 1
+                },
+                {
+                  "on": true,
+                  "frac": 0.09130434782608696,
+                  "pos": 0.1739130434782608,
+                  "off": 0,
+                  "door": false,
+                  "gel": false,
+                  "ht": 1
+                }
+              ],
+              "door": false,
+              "up": 0,
+              "gel": false
+            },
+            {
+              "on": true,
+              "frac": 0.00010000000000000003,
+              "pos": 0.5958695652173912,
+              "off": 0,
+              "floors": [
+                {
+                  "on": true,
+                  "frac": 0.0815217391304348,
+                  "pos": 0.5958695652173912,
+                  "off": 0,
+                  "door": true,
+                  "gel": false,
+                  "ht": 2
+                },
+                {
+                  "on": true,
+                  "frac": 0.0815217391304348,
+                  "pos": 0.5,
+                  "off": 0,
+                  "door": true,
+                  "gel": false,
+                  "ht": 2.18
+                }
+              ],
+              "door": true,
+              "up": 0,
+              "gel": false
+            },
+            {
+              "on": true,
+              "frac": 0.09130000000000002,
+              "pos": 0.8791304347826088,
+              "off": 0,
+              "floors": [
+                {
+                  "on": true,
+                  "frac": 0.09130434782608696,
+                  "pos": 0.8791304347826088,
+                  "off": 0,
+                  "door": false,
+                  "gel": false,
+                  "ht": 1
+                },
+                {
+                  "on": true,
+                  "frac": 0.09130434782608696,
+                  "pos": 0.8260869565217392,
+                  "off": 0,
+                  "door": false,
+                  "gel": false,
+                  "ht": 1
+                }
+              ],
+              "door": false,
+              "up": 0,
+              "gel": false
+            }
+          ],
+          "ovD": 0,
+          "ovN": 1,
+          "ovL": 0,
+          "ovR": 0,
+          "finD": 0,
+          "finN": 0,
+          "finSide": "both",
+          "sel": -1,
+          "bandM": 11.04
+        },
+        "N": {
+          "wwr": 0.05142857142857143,
+          "sillZ": 0.9,
+          "headZ": 1.9,
+          "units": [
+            {
+              "on": true,
+              "frac": 0.07830000000000001,
+              "pos": 0.37217391304347824,
+              "off": 0,
+              "floors": [
+                {
+                  "on": true,
+                  "frac": 0.0782608695652174,
+                  "pos": 0.37217391304347824,
+                  "off": 0,
+                  "door": false,
+                  "gel": false,
+                  "ht": 1
+                },
+                {
+                  "on": true,
+                  "frac": 0.0782608695652174,
+                  "pos": 0.14217391304347823,
+                  "off": 0,
+                  "door": false,
+                  "gel": false,
+                  "ht": 1
+                }
+              ],
+              "door": false,
+              "up": 0,
+              "gel": false
+            },
+            {
+              "on": true,
+              "frac": 0.07830000000000001,
+              "pos": 0.5958695652173912,
+              "off": 0,
+              "floors": [
+                {
+                  "on": true,
+                  "frac": 0.0782608695652174,
+                  "pos": 0.5958695652173912,
+                  "off": 0,
+                  "door": false,
+                  "gel": false,
+                  "ht": 1
+                },
+                {
+                  "on": true,
+                  "frac": 0.0782608695652174,
+                  "pos": 0.857826086956522,
+                  "off": 0,
+                  "door": false,
+                  "gel": false,
+                  "ht": 1
+                }
+              ],
+              "door": false,
+              "up": 0,
+              "gel": false
+            }
+          ],
+          "ovD": 0,
+          "ovN": 1,
+          "ovL": 0,
+          "ovR": 0,
+          "finD": 0,
+          "finN": 0,
+          "finSide": "both",
+          "sel": -1,
+          "bandM": 11.04
+        },
+        "E": {
+          "wwr": 0.06428571428571427,
+          "sillZ": 0.9,
+          "headZ": 1.9,
+          "units": [
+            {
+              "on": true,
+              "frac": 0.09780000000000003,
+              "pos": 0.28260869565217384,
+              "off": 0,
+              "floors": [
+                {
+                  "on": true,
+                  "frac": 0.09782608695652174,
+                  "pos": 0.28260869565217384,
+                  "off": 0,
+                  "door": false,
+                  "gel": false,
+                  "ht": 1
+                },
+                {
+                  "on": true,
+                  "frac": 0.09782608695652174,
+                  "pos": 0.28260869565217384,
+                  "off": 0,
+                  "door": false,
+                  "gel": false,
+                  "ht": 1
+                }
+              ],
+              "door": false,
+              "up": 0,
+              "gel": false
+            },
+            {
+              "on": true,
+              "frac": 0.09780000000000003,
+              "pos": 0.717391304347826,
+              "off": 0,
+              "floors": [
+                {
+                  "on": true,
+                  "frac": 0.09782608695652174,
+                  "pos": 0.717391304347826,
+                  "off": 0,
+                  "door": false,
+                  "gel": false,
+                  "ht": 1
+                },
+                {
+                  "on": true,
+                  "frac": 0.09782608695652174,
+                  "pos": 0.717391304347826,
+                  "off": 0,
+                  "door": false,
+                  "gel": false,
+                  "ht": 1
+                }
+              ],
+              "door": false,
+              "up": 0,
+              "gel": false
+            }
+          ],
+          "ovD": 0,
+          "ovN": 1,
+          "ovL": 0,
+          "ovR": 0,
+          "finD": 0,
+          "finN": 0,
+          "finSide": "both",
+          "sel": -1,
+          "bandM": 9.2
+        },
+        "W": {
+          "wwr": 0.03214285714285715,
+          "sillZ": 0.9,
+          "headZ": 1.9,
+          "units": [
+            {
+              "on": true,
+              "frac": 0.09780000000000003,
+              "pos": 0.5,
+              "off": 0,
+              "floors": [
+                {
+                  "on": true,
+                  "frac": 0.09782608695652174,
+                  "pos": 0.5,
+                  "off": 0,
+                  "door": false,
+                  "gel": false,
+                  "ht": 1
+                },
+                {
+                  "on": true,
+                  "frac": 0.09782608695652174,
+                  "pos": 0.5,
+                  "off": 0,
+                  "door": false,
+                  "gel": false,
+                  "ht": 1
+                }
+              ],
+              "door": false,
+              "up": 0,
+              "gel": false
+            }
+          ],
+          "ovD": 0,
+          "ovN": 1,
+          "ovL": 0,
+          "ovR": 0,
+          "finD": 0,
+          "finN": 0,
+          "finSide": "both",
+          "sel": -1,
+          "bandM": 9.2
+        },
+        "C": {
+          "wwr": 0.3,
+          "sillZ": 0.9,
+          "headZ": 2.1,
+          "ovD": 0,
+          "ovN": 1,
+          "ovL": 0,
+          "ovR": 0,
+          "finD": 0,
+          "finN": 0,
+          "finSide": "both",
+          "units": [
+            {
+              "on": true,
+              "frac": 1,
+              "off": 0,
+              "up": 0,
+              "gel": false,
+              "pos": 0.5
+            }
+          ],
+          "sel": -1
+        }
+      },
+      "sunspace": {
+        "on": false,
+        "face": "S",
+        "depth": 2.2,
+        "widthFrac": 0.6
+      },
+      "roofWindows": {
+        "size": "78x140",
+        "cw": 0.78,
+        "ch": 1.4,
+        "per": {},
+        "s": 0,
+        "n": 0,
+        "e": 0,
+        "w": 0,
+        "sF": 0.5,
+        "nF": 0.5,
+        "eF": 0.35,
+        "wF": 0.35,
+        "fX": 0
+      },
+      "render": {
+        "prompt": "timber walls, timber roof, white door",
+        "materials": null
+      },
+      "planting": [],
+      "detachedWalls": []
+    },
+    "scores": {
+      "openings": {
+        "Index /100": 49,
+        "WWR fit /100": 52,
+        "Shading fit /100 by facade": {
+          "S": 57,
+          "N": 48,
+          "E": 48,
+          "W": 49
+        },
+        "Shape fit /100 by facade": {
+          "S": 40,
+          "N": 37,
+          "E": 35,
+          "W": 35
+        },
+        "Clerestory glass (m²)": 0,
+        "Clerestory WWR fit /100": null,
+        "Windows by facade": {
+          "S (faces S)": 6,
+          "N (faces N)": 4,
+          "E (faces E)": 4,
+          "W (faces W)": 2
+        }
+      },
+      "roof": {
+        "Index /100": 86,
+        "Roof": "gable",
+        "Pitch (°)": 38,
+        "Pitch, % of the best": 99,
+        "Best pitch (°)": 46,
+        "Roof area (m²)": 200.2,
+        "Ridge height (m)": 9.51,
+        "Roof albedo fit /100": null,
+        "Roof albedo": null
+      },
+      "site": "open this tab to score it",
+      "ventilation": "open this tab to score it",
+      "visualization": "open this tab to score it"
+    }
+  },
+  "construction": {
+    "app": "Construction Advisor PT",
+    "version": "2.42.0",
+    "savedAt": "2026-12-08T16:56:02.968Z",
+    "site": {
+      "conc": "Mazowieckie",
+      "nuts": "Mazowieckie",
+      "alt": 111,
+      "use": "hab",
+      "operation": "new"
+    },
+    "state": {
+      "FLR_STATE": {
+        "area": 120,
+        "perim": 44
+      },
+      "BUDGET_STATE": {
+        "roof": {
+          "area": 152.3,
+          "byOrientation": {
+            "N": 76.14,
+            "NE": 0,
+            "E": 0,
+            "SE": 0,
+            "S": 76.14,
+            "SW": 0,
+            "W": 0,
+            "NW": 0,
+            "F": 0
+          }
+        },
+        "ground": {
+          "area": 120
+        },
+        "wext": {
+          "area": 229.75,
+          "byOrientation": {
+            "N": 63.74,
+            "NE": 0,
+            "E": 52.4,
+            "SE": 0,
+            "S": 59.41,
+            "SW": 0,
+            "W": 54.2,
+            "NW": 0
+          }
+        },
+        "win": {
+          "area": 16.65,
+          "byOrientation": {
+            "N": 3.46,
+            "NE": 0,
+            "E": 3.6,
+            "SE": 0,
+            "S": 4.03,
+            "SW": 0,
+            "W": 1.8,
+            "NW": 0
+          },
+          "skylights": {
+            "area": 0,
+            "byOrientation": {
+              "N": 0,
+              "NE": 0,
+              "E": 0,
+              "SE": 0,
+              "S": 0,
+              "SW": 0,
+              "W": 0,
+              "NW": 0,
+              "F": 0
+            }
+          },
+          "doors": {
+            "area": 3.76,
+            "byOrientation": {
+              "N": 0,
+              "NE": 0,
+              "E": 0,
+              "SE": 0,
+              "S": 3.76,
+              "SW": 0,
+              "W": 0,
+              "NW": 0
+            }
+          }
+        }
+      }
+    },
+    "meta": {
+      "handoff": {
+        "kind": "architecture-advisor-handoff",
+        "handoffVersion": 2,
+        "from": {
+          "app": "Architecture Advisor 2 PL",
+          "version": "2.0.0-alpha.1"
+        },
+        "receiverPinned": "2.42.0"
+      },
+      "site": {
+        "lat": 52.23,
+        "lon": 21.01
+      },
+      "building": {
+        "stories": 2,
+        "floorHeight": 2.8,
+        "length": 12,
+        "depth": 10,
+        "form": "rect",
+        "rotation": 180,
+        "patio": null,
+        "sunspace": null
+      },
+      "envelope": {
+        "perFacade": {
+          "S": {
+            "compass": "S",
+            "wall": 67.2,
+            "glass": 4.03,
+            "doors": 3.76,
+            "gel": 0,
+            "units": [
+              {
+                "area": 2.02,
+                "width": 2.02,
+                "door": false,
+                "gel": false
+              },
+              {
+                "area": 3.76,
+                "width": 1.8,
+                "door": true,
+                "gel": false
+              },
+              {
+                "area": 2.02,
+                "width": 2.02,
+                "door": false,
+                "gel": false
+              }
+            ]
+          },
+          "N": {
+            "compass": "N",
+            "wall": 67.2,
+            "glass": 3.46,
+            "doors": 0,
+            "gel": 0,
+            "units": [
+              {
+                "area": 1.73,
+                "width": 1.73,
+                "door": false,
+                "gel": false
+              },
+              {
+                "area": 1.73,
+                "width": 1.73,
+                "door": false,
+                "gel": false
+              }
+            ]
+          },
+          "E": {
+            "compass": "E",
+            "wall": 56,
+            "glass": 3.6,
+            "doors": 0,
+            "gel": 0,
+            "units": [
+              {
+                "area": 1.8,
+                "width": 1.8,
+                "door": false,
+                "gel": false
+              },
+              {
+                "area": 1.8,
+                "width": 1.8,
+                "door": false,
+                "gel": false
+              }
+            ]
+          },
+          "W": {
+            "compass": "W",
+            "wall": 56,
+            "glass": 1.8,
+            "doors": 0,
+            "gel": 0,
+            "units": [
+              {
+                "area": 1.8,
+                "width": 1.8,
+                "door": false,
+                "gel": false
+              }
+            ]
+          }
+        },
+        "clerestory": {
+          "wall": 0,
+          "glass": 0,
+          "doors": 0,
+          "gel": 0
+        },
+        "roofWindows": {
+          "area": 0,
+          "size": "78x140"
+        },
+        "roof": {
+          "type": "gable",
+          "pitch": 38,
+          "slopeArea": 152.3
+        },
+        "floor": {
+          "footprintArea": 120,
+          "perimeter": 44
+        },
+        "brickVentilation": 0
+      },
+      "finishes": {
+        "wall": null,
+        "roof": null
+      },
+      "notes": [
+        "Areas split by true solar compass (8-wind) + horizontal (F): walls opaque net, glazing, glazed doors and skylights each carry their facing — different technologies apply per facing.",
+        "U-values, layer build-ups, interior assemblies, prices and glazing spec stay manual in the receiver — this app does not decide them.",
+        "Exterior paving is not modelled here; ground-slab area/perimeter carry the footprint instead.",
+        "Outline perimeter includes patio inner edges, as the app draws the outline; floor area is net of patio.",
+        "Brick ventilation has no receiver field and travels in meta only."
+      ]
+    }
+  }
+}
