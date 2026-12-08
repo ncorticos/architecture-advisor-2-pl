@@ -9200,6 +9200,7 @@ function buildSite(host) {
   const optGrp = right.appendChild(el('div', { class:'sidegrp' }));   // the optimum, over the readings against it
   const info = right.appendChild(el('div', { class:'sidegrp' }));     // the readings
   const props = right.appendChild(el('div', { class:'sidegrp' }));   // wall colour
+  const adds = right.appendChild(el('div', { class:'sidegrp' }));    // raised floor and balconies, so the two columns weigh alike
   const stick = () => benchStage(stage);
   /* Dfb, Dfc and Cfb take the optimum adapted to Poland (plOptimum); other
      classes interpolate Olgyay's own anchors. */
@@ -10453,10 +10454,10 @@ function buildSite(host) {
   /** The wall buttons follow the plan's turn. */
   const syncBalcDirs = () => balcWallBtns.forEach((bt, k) => { bt.textContent = faceDir(['S', 'E', 'N', 'W'][k]); });
   renderBalc();
-  const raiseHead = rail.appendChild(el('div', { class:'gh', text:'Raised floor' }));
-  rail.appendChild(raiseCtl(G, () => { labDraw(); if (typeof refreshShade === 'function') refreshShade(); }));
-  rail.appendChild(el('div', { class:'gh', text:'Balconies' }));
-  rail.appendChild(balcBox);
+  const raiseHead = adds.appendChild(el('div', { class:'gh', text:'Raised floor' }));
+  adds.appendChild(raiseCtl(G, () => { labDraw(); if (typeof refreshShade === 'function') refreshShade(); }));
+  adds.appendChild(el('div', { class:'gh', text:'Balconies' }));
+  adds.appendChild(balcBox);
   /* a balcony or the raised floor picked in a view (see studioClick) */
   host._select = p => {
     if (p.kind === 'balcony' && G.balc[p.i]) { if (selB !== p.i) { selB = p.i; renderBalc(); labDraw(); } return balcBox; }
@@ -10887,6 +10888,7 @@ function buildRoof(host) {
   rail.appendChild(el('div', { class:'gh', text:'Roof parts' }));
   const zoneBox = rail.appendChild(el('div'));
   const divBox = rail.appendChild(el('div'));
+  const roofForm = rail.appendChild(el('div', { class:'sidegrp' }));
   const faceKeyOf = f => ({ front:'Faces the main facade', back:'Faces the rear', left:'Faces the left end', right:'Faces the right end' }[f] || 'Faces the main facade');
   /** The roof under colour on the right: a part number, or -1 for the whole
       roof — unset, the largest part, kept while it exists. The side sections
@@ -11136,8 +11138,8 @@ function buildRoof(host) {
      the form factor follows it. One chimney stands on the roof where it is
      put, drawn as the region builds them (see the survey in the code); drag
      its black point along the roof, or set its metres in the rail. */
-  roofSide.appendChild(el('div', { class:'gh', text:'Parapet' }));
-  const parBox = roofSide.appendChild(el('div'));
+  roofForm.appendChild(el('div', { class:'gh', text:'Parapet' }));
+  const parBox = roofForm.appendChild(el('div'));
   let parHCtl = null;
   function buildParUI() {
     parBox.innerHTML = '';
@@ -11153,8 +11155,8 @@ function buildRoof(host) {
     } else parHCtl = null;
   }
   buildParUI();
-  roofSide.appendChild(el('div', { class:'gh', text:'Eaves' }));
-  const beiBox = roofSide.appendChild(el('div'));
+  roofForm.appendChild(el('div', { class:'gh', text:'Eaves' }));
+  const beiBox = roofForm.appendChild(el('div'));
   function buildBeiUI() {
     beiBox.innerHTML = '';
     const RZ = RF.zones[roofEditIdx()], zb = RZ.bei, on = !!(zb && zb.on);
@@ -11177,8 +11179,8 @@ function buildRoof(host) {
     }
   }
   buildBeiUI();
-  roofSide.appendChild(el('div', { class:'gh', text:'Eave canopy or pergola' }));
-  const canBox = roofSide.appendChild(el('div'));
+  roofForm.appendChild(el('div', { class:'gh', text:'Eave canopy or pergola' }));
+  const canBox = roofForm.appendChild(el('div'));
   let canWCtl = null, canDCtl = null, canPCtl = null, canHCtl = null, canSays = null;
   /** The canopy as built, in words: root and outer-edge heights, pitch, posts. */
   const canopyWords = () => {
@@ -11354,8 +11356,8 @@ function buildRoof(host) {
      açoteia, where the roof is lived on: on any wall, anywhere along it,
      its flight run in any of the stair modes, with or without a guard
      wall; it needs no canopy, only a flat roof where it lands */
-  roofSide.appendChild(el('div', { class:'gh', text:'Stair to the roof' }));
-  const rstBox = roofSide.appendChild(el('div'));
+  roofForm.appendChild(el('div', { class:'gh', text:'Stair to the roof' }));
+  const rstBox = roofForm.appendChild(el('div'));
   const faceDirR = f => COMPASS8[Math.round(((G.rot + { S:0, N:180, E:270, W:90 }[f]) % 360) / 45) % 8];
   function buildRoofStairUI() {
     rstBox.innerHTML = '';
@@ -11557,7 +11559,7 @@ function buildRoof(host) {
     }
     /* the canopy or pergola, judged by the shade it gives the glass under it */
     { const cs = canopyShade(G, RF), r = cs.find(q => q.v !== undefined) || cs[0];
-      if (!r) { pillCnp.className = 'pill empty'; pillCnp.textContent = t('No eave canopy or pergola — set one on the right to shade the glass under it'); }
+      if (!r) { pillCnp.className = 'pill empty'; pillCnp.textContent = t('No eave canopy or pergola — set one on the left to shade the glass under it'); }
       else { const head = t(r.per ? 'Pergola' : 'Canopy') + ' ' + t('on the') + ' ' + COMPASS8[Math.round(((G.rot + { S:0, N:180, E:270, W:90 }[r.f]) % 360) / 45) % 8] + ': ';
         if (r.v === undefined) { pillCnp.className = 'pill bad'; pillCnp.textContent = head + t('no glass under it — move it over the windows'); }
         else { const K = r.K, v = Math.round(r.v);
@@ -12898,7 +12900,7 @@ function canopyShade(G, RF) {
   });
   return out;
 }
-Object.assign(PT, { 'Canopy shading /100':'Cień zadaszenia /100', 'Pergola':'Pergola', 'Canopy':'Zadaszenie', 'on the':'na elewacji', 'shades':'osłania', 'of the glass on that side':'przeszklenia tej elewacji', 'no glass under it — move it over the windows':'brak przeszklenia pod nim — przesuń je nad okna', 'No eave canopy or pergola — set one on the right to shade the glass under it':'Brak zadaszenia i pergoli — dodaj je po prawej, aby ocienić przeszklenie pod nim', 'lets through':'przepuszcza', 'winter':'zima', 'summer':'lato', 'loses':'traci', 'cuts':'odcina', 'heating':'ogrzewanie', 'summer, computed':'lato, obliczone', 'best depth here':'najlepsza głębokość tutaj', 'cuts more summer sun than it costs in winter':'odcina więcej letniego słońca, niż kosztuje zimą', 'about as much winter sun lost as summer sun cut':'traci tyle zimowego słońca, ile odcina letniego', 'costs more winter sun than the summer sun it cuts':'kosztuje więcej zimowego słońca, niż odcina letniego' });
+Object.assign(PT, { 'Canopy shading /100':'Cień zadaszenia /100', 'Pergola':'Pergola', 'Canopy':'Zadaszenie', 'on the':'na elewacji', 'shades':'osłania', 'of the glass on that side':'przeszklenia tej elewacji', 'no glass under it — move it over the windows':'brak przeszklenia pod nim — przesuń je nad okna', 'No eave canopy or pergola — set one on the left to shade the glass under it':'Brak zadaszenia i pergoli — dodaj je po lewej, aby ocienić przeszklenie pod nim', 'lets through':'przepuszcza', 'winter':'zima', 'summer':'lato', 'loses':'traci', 'cuts':'odcina', 'heating':'ogrzewanie', 'summer, computed':'lato, obliczone', 'best depth here':'najlepsza głębokość tutaj', 'cuts more summer sun than it costs in winter':'odcina więcej letniego słońca, niż kosztuje zimą', 'about as much winter sun lost as summer sun cut':'traci tyle zimowego słońca, ile odcina letniego', 'costs more winter sun than the summer sun it cuts':'kosztuje więcej zimowego słońca, niż odcina letniego' });
 
 function buildOpenings(host) {
   const S = STATE.site, C = STATE.clim;
@@ -13285,9 +13287,10 @@ function buildOpenings(host) {
   /* --- openings in the wall between two roofs (the clerestory step): the
      same window/door/brick-ventilation rows as a facade, one band from the
      lower roof up — no shading devices in v1, no drag handles (sliders only) */
-  rail.appendChild(el('div', { class:'gh', text:'Roof step walls' }));
-  const clerBox = rail.appendChild(el('div'));
-  const clerRead = rail.appendChild(el('div', { class:'hint' }));
+  const roofGlass = el('div', { class:'sidegrp' });   // placed on the right, after the shading and the sunspace
+  roofGlass.appendChild(el('div', { class:'gh', text:'Roof step walls' }));
+  const clerBox = roofGlass.appendChild(el('div'));
+  const clerRead = roofGlass.appendChild(el('div', { class:'hint' }));
   let clerBuiltKey = null;
   function buildClerUI() {
     clerBox.innerHTML = '';
@@ -13418,7 +13421,7 @@ function buildOpenings(host) {
   const planeFor = dir => roofPlaneFor(G, RF, dir);
   const roofRow = slope => roofRowOf(G, RF, slope);
   const rwArea = () => ['S', 'N', 'E', 'W', 'F'].reduce((a, sl) => { const r = roofRow(sl), z = rwSizeOf(sl); return a + (r ? r.quads.length * z.w * z.h : 0); }, 0);
-  rail.appendChild(el('div', { class:'gh', text:'Roof windows' }));
+  roofGlass.appendChild(el('div', { class:'gh', text:'Roof windows' }));
   /* each slope its own size: a catalogue size or one typed — width across
      the slope, length down it; a slope never set reads the common size */
   const rwNum = (val, lo, hi, set, sync) => el('input', { type:'number', min:lo, max:hi, step:0.01, value:+val.toFixed(2), inputmode:'decimal',
@@ -13445,7 +13448,8 @@ function buildOpenings(host) {
   const cRwE = rangeCtl('East slope windows', 0, 4, 1, RWIN.e, v => { RWIN.e = v; refreshOpenings(); }, v => fmt(v, 0));
   const cRwW = rangeCtl('West slope windows', 0, 4, 1, RWIN.w, v => { RWIN.w = v; refreshOpenings(); }, v => fmt(v, 0));
   const zS = rwSizeRow('S'), zN = rwSizeRow('N'), zE = rwSizeRow('E'), zW = rwSizeRow('W');
-  rail.appendChild(controls([cRwS, zS, cRwN, zN, cRwE, zE, cRwW, zW]));
+  roofGlass.appendChild(controls([cRwS, zS, cRwN, zN, cRwE, zE, cRwW, zW]));
+  props.appendChild(roofGlass);
   host.appendChild(hint('open-roofwin',
     'Daylight and winter sun from above: glass on the slope facing the main facade earns its keep where the climate leans heating and overheats where it leans cooling; glass on the opposite slope gives soft diffuse light with little gain either way. Each slope is the roof’s own largest plane facing that way — the slope facing the main facade is the one the Roof tab collects on, so each glazed square metre there is one less for collectors. A slope the roof does not have takes no windows. Rows centre on the widest run of their slope; drag a row’s dot to slide it up or down the slope, or, on a flat roof, along it. Windows on a slope turned away from the camera draw dashed at their true places.'));
 
@@ -16472,8 +16476,8 @@ function buildVentilation(host) {
 
   /* ---- the stack: the roof windows set on Openings and Shadowing let the
      warm air out; the student sets how much warmer indoors is ---- */
-  rail.appendChild(el('div', { class:'gh', text:'Stack effect' }));
-  const stackBox = rail.appendChild(el('div'));
+  props.appendChild(el('div', { class:'gh', text:'Stack effect' }));
+  const stackBox = props.appendChild(el('div'));
   const stackSays = el('p', { class:'hint' });
   stackBox.appendChild(rangeCtl('Indoors warmer than outdoors', 1, 8, 0.5, SCENE.stackDT, v => { SCENE.stackDT = +(+v).toFixed(1); refresh(); }, v => fmt(v, 1) + ' K'));
   stackBox.appendChild(stackSays);
@@ -16489,8 +16493,8 @@ function buildVentilation(host) {
 
   /* ---- a garden wind turbine: mast, rotor and its electricity, with the sun ----
      Taller than the walls is allowed — height is the whole point. */
-  rail.appendChild(el('div', { class:'gh', text:'Wind turbine' }));
-  const turbBox = rail.appendChild(el('div'));
+  props.appendChild(el('div', { class:'gh', text:'Wind turbine' }));
+  const turbBox = props.appendChild(el('div'));
   const turbSays = el('p', { class:'hint' });
   let turbXCtl = null, turbYCtl = null, turbAlarm = false, turbDrag = null, turbSel = false;
   /** Both position thumbs follow a drag; the sliders only move in whole metres. */
@@ -16644,7 +16648,7 @@ function buildVentilation(host) {
     /* a garden turbine's electricity, with the sun beside it — past one
        home's 3,500 kWh the reading turns red: take the turbine down */
     const tc = turbCalc();
-    if (!tc) { pillTurb.className = 'pill empty'; pillTurb.textContent = t('No turbine — add one on the left'); }
+    if (!tc) { pillTurb.className = 'pill empty'; pillTurb.textContent = t('No turbine — add one on the right'); }
     else {
       const eTot = tc.kwh + (tc.pv ? tc.pv.kwh : 0);
       const homes = eTot / TURB_HOME_KWH, over = eTot > TURB_HOME_KWH;
@@ -19674,8 +19678,8 @@ function buildRender(host) {
   }
   presetGroup('Wall finishes', RENDER_WALLS, 'wall');
   presetGroup('Roof finishes', RENDER_ROOFS, 'roof');
-  rail.appendChild(el('div', { class:'gh', text:'Openings' }));
-  const openCard = rail.appendChild(el('div', { class:'controls' }));
+  props.appendChild(el('div', { class:'gh', text:'Openings' }));
+  const openCard = props.appendChild(el('div', { class:'controls' }));
   presetGroup('Glass', RENDER_GLASS, 'glass', openCard);
   presetGroup('Doors', RENDER_DOORS, 'door', openCard);
   rail.appendChild(el('div', { class:'gh', text:'Stone details' }));
@@ -33810,7 +33814,7 @@ Object.assign(PT, {
   "good wind — a real share of a home": "bom vento — uma parte real de uma casa",
   "sheltered by nearby planting or walls": "abrigado por vegetação ou muros próximos",
   "Same area of PV would make": "A mesma área em FV daria",
-  "No turbine — add one on the left": "Sem turbina — acrescente uma à esquerda",
+  "No turbine — add one on the right": "Sem turbina — acrescente uma à direita",
   "sheltered by nearby planting or walls (wind ×0.8)": "abrigado por vegetação ou muros próximos (vento ×0,8)",
   "kWh/yr · turbine": "kWh/ano · turbina",
   "Turbine stands": "A turbina fica a",
@@ -35085,7 +35089,7 @@ PT_HINT['sf-noise'] = 'Każde źródło ma poziom odniesienia L<sub>Aeq</sub> w 
 /* The Polish dictionary, final: every key the template carried, in Polish or dropped to its English */
 (() => { const F = {
 /* the Polish entries written beside their code, earlier in this file: the reset below keeps only this dictionary, so they are carried here (this dictionary's own entries, further down, still win) */
-'Canopy shading /100':'Cień zadaszenia /100', 'Pergola':'Pergola', 'Canopy':'Zadaszenie', 'on the':'na elewacji', 'shades':'osłania', 'of the glass on that side':'przeszklenia tej elewacji', 'no glass under it — move it over the windows':'brak przeszklenia pod nim — przesuń je nad okna', 'No eave canopy or pergola — set one on the right to shade the glass under it':'Brak zadaszenia i pergoli — dodaj je po prawej, aby ocienić przeszklenie pod nim', 'lets through':'przepuszcza', 'winter':'zima', 'summer':'lato', 'loses':'traci', 'cuts':'odcina', 'heating':'ogrzewanie', 'summer, computed':'lato, obliczone', 'best depth here':'najlepsza głębokość tutaj', 'cuts more summer sun than it costs in winter':'odcina więcej letniego słońca, niż kosztuje zimą', 'about as much winter sun lost as summer sun cut':'traci tyle zimowego słońca, ile odcina letniego', 'costs more winter sun than the summer sun it cuts':'kosztuje więcej zimowego słońca, niż odcina letniego',
+'Canopy shading /100':'Cień zadaszenia /100', 'Pergola':'Pergola', 'Canopy':'Zadaszenie', 'on the':'na elewacji', 'shades':'osłania', 'of the glass on that side':'przeszklenia tej elewacji', 'no glass under it — move it over the windows':'brak przeszklenia pod nim — przesuń je nad okna', 'No eave canopy or pergola — set one on the left to shade the glass under it':'Brak zadaszenia i pergoli — dodaj je po lewej, aby ocienić przeszklenie pod nim', 'lets through':'przepuszcza', 'winter':'zima', 'summer':'lato', 'loses':'traci', 'cuts':'odcina', 'heating':'ogrzewanie', 'summer, computed':'lato, obliczone', 'best depth here':'najlepsza głębokość tutaj', 'cuts more summer sun than it costs in winter':'odcina więcej letniego słońca, niż kosztuje zimą', 'about as much winter sun lost as summer sun cut':'traci tyle zimowego słońca, ile odcina letniego', 'costs more winter sun than the summer sun it cuts':'kosztuje więcej zimowego słońca, niż odcina letniego',
 'contours every':'poziomice co', 'terrain low':'teren najniżej', 'terrain high':'teren najwyżej', 'relief: Copernicus DEM via Open-Meteo, 240 m at 30 m — the ground of Ventilation':'rzeźba: Copernicus DEM przez Open-Meteo, 240 m co 30 m — teren z Wentylacji',
 "A winter | B summer": "A zima | B lato", "Air at the hour": "Powietrze o tej godzinie", "At the hour": "O godzinie", "Colour scale": "Skala barw", "Daily range: 8 K assumed until the ERA5 figures arrive.": "Amplituda dobowa: przyjęto 8 K do czasu pobrania danych ERA5.", "Daily range: ERA5 1991–2020.": "Amplituda dobowa: ERA5 1991–2020.", "Data sources": "Źródła danych", "EEA (Environmental Noise Directive): the plot is outside the agglomerations mapped for the EEA — the roads, railways and airports mapped outside them are on the EEA viewer.": "EEA (dyrektywa w sprawie hałasu w środowisku): działka leży poza aglomeracjami objętymi mapami dla EEA — drogi, koleje i lotniska poza nimi są w przeglądarce EEA.", "EEA noise viewer (strategic noise maps)": "Przeglądarka hałasu EEA (strategiczne mapy hałasu)", "EEA, Environmental Noise Directive": "EEA, dyrektywa w sprawie hałasu w środowisku", "False colour on every wall and roof plane — drag to turn the model": "Fałszywe barwy na każdej ścianie i połaci dachu — przeciągnij, aby obrócić model", "Fetch roads, railways, airports and industry (OpenStreetMap)": "Pobierz drogi, koleje, lotniska i przemysł (OpenStreetMap)", "Fitted to the values": "Dopasowana do wartości", "Fixed": "Stała", "Hour": "Godzina", "Irradiation": "Napromienienie", "Irradiation: ERA5 1991–2020 (Open-Meteo).": "Napromienienie: ERA5 1991–2020 (Open-Meteo).", "Irradiation: NASA POWER climatology (CERES, MERRA-2).": "Napromienienie: klimatologia NASA POWER (CERES, MERRA-2).", "Irradiation: estimate, clearness index 0.55, until the ERA5 figures arrive.": "Napromienienie: szacunek, wskaźnik przejrzystości 0,55, do czasu pobrania danych ERA5.", "Mean irradiation on the horizontal": "Średnie napromienienie na płaszczyźnie poziomej", "Neighbouring buildings are switched off on Environmental.": "Sąsiednie budynki są wyłączone w zakładce Środowisko.", "Neighbours": "Sąsiedzi", "Noise sources": "Źródła hałasu", "PVGIS (European Commission JRC) — check this site": "PVGIS (JRC Komisji Europejskiej) — sprawdź tę lokalizację", "PVGIS cannot be read from a web page (it refuses other sites’ requests): open it for these coordinates": "PVGIS nie może być odczytany ze strony internetowej (odrzuca zapytania innych witryn): otwórz go dla tych współrzędnych", "Reading": "Odczyt", "Reading the EEA noise maps…": "Odczyt map hałasu EEA…", "Reading the neighbouring buildings…": "Odczyt sąsiednich budynków…", "Sol-air °C at the hour · the day’s peak · Δ air: above the air at the hour.": "Temperatura sol-air °C o godzinie · szczyt dnia · Δ powietrza: ponad powietrze o tej godzinie.", "Surface": "Powierzchnia", "Surroundings": "Otoczenie", "Surroundings: neighbouring buildings and the ground": "Otoczenie: sąsiednie budynki i teren", "The EEA noise maps could not be read.": "Nie udało się odczytać map hałasu EEA.", "The neighbouring buildings could not be read (OpenStreetMap).": "Nie udało się odczytać sąsiednich budynków (OpenStreetMap).", "Two models side by side (A | B)": "Dwa modele obok siebie (A | B)", "W/m² at the hour · kWh/m² a day · glass kWh: on the windows over the months chosen.": "W/m² o godzinie · kWh/m² na dobę · kWh szkła: na oknach w wybranych miesiącach.", "Wall colour not chosen on Site: α = 0.5 assumed.": "Kolor ściany nie wybrany w zakładce Działka: przyjęto α = 0,5.", "Whole day": "Cały dzień", "Wind noise (windiest hours of the month)": "Hałas wiatru (najbardziej wietrzne godziny miesiąca)", "Year": "Rok", "Zone (Polish noise limits)": "Strefa (dopuszczalne poziomy hałasu)", "Limit": "Limit", "air": "powietrze", "bearing °": "azymut °", "dB(A) · limit: L_den and L_n against the zone chosen (Dz.U. 2014 poz. 112).": "dB(A) · limit: L_DWN i L_N wobec wybranej strefy (Dz.U. 2014 poz. 112).", "distance m": "odległość m", "glass kWh": "kWh szkła", "klx at the hour · klx·h a day · hours a day over 10 klx.": "klx o godzinie · klx·h na dobę · godziny na dobę powyżej 10 klx.", "mean air": "średnia temp. powietrza", "neighbouring buildings (OpenStreetMap)": "sąsiednie budynki (OpenStreetMap)", "over": "przekroczenie", "reading the relief…": "odczyt rzeźby terenu…", "relief not available: flat ground assumed": "rzeźba terenu niedostępna: przyjęto płaski teren", "relief: EU-DEM via Terrarium": "rzeźba terenu: EU-DEM przez Terrarium", "residents": "mieszkańców", "source": "źródło", "whole day": "cały dzień", "within": "w normie", "roads": "drogi", "railways": "koleje", "airports": "lotniska", "industry": "przemysł", "normals": "normy klimatyczne", "Solar radiation": "Promieniowanie słoneczne", "Outdoor temperature": "Temperatura zewnętrzna", "Daylight": "Światło dzienne", "Noise": "Hałas", "Cuts more summer sun than it costs in winter": "Odcina więcej letniego słońca, niż traci zimą", "About as much winter sun lost as summer sun cut": "Traci tyle zimowego słońca, ile odcina letniego", "Costs more winter sun than the summer sun it cuts": "Traci więcej zimowego słońca, niż odcina letniego", "loses": "traci", "cuts": "odcina", "heating": "ogrzewanie", "summer, computed": "lato, obliczone", "horizon": "horyzont",
 "Undo (Ctrl+Z)": "Cofnij (Ctrl+Z)", "Steps": "Kroki",
@@ -36342,7 +36346,7 @@ PT_HINT['sf-noise'] = 'Każde źródło ma poziom odniesienia L<sub>Aeq</sub> w 
 "good wind — a real share of a home": "dobry wiatr — realny udział w potrzebach domu",
 "sheltered by nearby planting or walls": "osłonięta przez pobliską zieleń lub mury",
 "Same area of PV would make": "Ta sama powierzchnia PV dałaby",
-"No turbine — add one on the left": "Brak turbiny — dodaj ją po lewej",
+"No turbine — add one on the right": "Brak turbiny — dodaj ją po prawej",
 "sheltered by nearby planting or walls (wind ×0.8)": "osłonięta przez pobliską zieleń lub mury (wiatr ×0,8)",
 "kWh/yr · turbine": "kWh/rok · turbina",
 "Turbine stands": "Turbina stoi",
