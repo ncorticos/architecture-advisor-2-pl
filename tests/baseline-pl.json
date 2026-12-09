@@ -1,0 +1,466 @@
+{
+ "pl-mal-pop.json": {
+  "sc": {
+   "site": {
+    "Index /100": 79,
+    "Olgyay fit /100": 100,
+    "Form factor": 0.65,
+    "Albedo fit /100": null,
+    "Wall albedo": null,
+    "Window fit /100": 56,
+    "Plan form": "rect",
+    "Own shade, winter %": 0,
+    "Own shade, summer %": 0
+   },
+   "roof": {
+    "Index /100": 86,
+    "Roof": "gable",
+    "Pitch (°)": 38,
+    "Pitch, % of the best": 99,
+    "Best pitch (°)": 46,
+    "Roof area (m²)": 200.2,
+    "Ridge height (m)": 9.51,
+    "Roof albedo fit /100": null,
+    "Roof albedo": null
+   },
+   "openings": {
+    "Index /100": 49,
+    "WWR fit /100": 52,
+    "Shading fit /100 by facade": {
+     "S": 57,
+     "N": 48,
+     "E": 48,
+     "W": 49
+    },
+    "Shape fit /100 by facade": {
+     "S": 40,
+     "N": 37,
+     "E": 35,
+     "W": 35
+    },
+    "Clerestory glass (m²)": 0,
+    "Clerestory WWR fit /100": null,
+    "Windows by facade": {
+     "S (faces S)": 6,
+     "N (faces N)": 4,
+     "E (faces E)": 4,
+     "W (faces W)": 2
+    }
+   },
+   "ventilation": {
+    "Index /100": 60,
+    "Winter wind, open ground at eaves (m/s)": 3.87,
+    "Winter wind at the windward walls (m/s)": 3.87,
+    "Winter wind cut (%)": 0,
+    "Summer air speed at the inlet windows (m/s)": 1.7,
+    "Summer cross flow (m³/h)": 12638,
+    "Summer air changes (1/h)": 13.6,
+    "Roof windows in the stack": 0,
+    "Summer stack flow through the roof windows (m³/h)": 0,
+    "Stack height inlets to roof windows (m)": 0,
+    "Summer wind + stack flow (m³/h)": 12638,
+    "Planting": 0,
+    "Detached walls": 0,
+    "Water bodies": 0,
+    "Water evaporated, hottest month (L/day)": 0,
+    "Water cooling at the house, hottest afternoon (K)": 0,
+    "Floor cross-ventilable %": 100,
+    "Floor single-sided %": 0,
+    "Floor beyond reach %": 0,
+    "Glass facing the winter wind unsheltered %": 27,
+    "Windward wall self-sheltered %": 0,
+    "Turbine on": false,
+    "Turbine rotor diameter (m)": 2,
+    "Turbine hub height (m)": 9,
+    "Turbine hub mean wind (m/s)": null,
+    "Turbine electricity (kWh/year)": null,
+    "PV electricity (kWh/year)": 0,
+    "Wind + sun electricity (kWh/year)": 0
+   },
+   "visualization": {
+    "Render look": "whitewash + site",
+    "Render sun": "12.0 h",
+    "Render finish": "photo"
+   }
+  },
+  "walls": {
+   "W0": {
+    "len": 10,
+    "r": [
+     [
+      0,
+      4.55,
+      5.45,
+      0.9,
+      1.9,
+      "w"
+     ],
+     [
+      1,
+      4.55,
+      5.45,
+      3.7,
+      4.7,
+      "w"
+     ]
+    ]
+   },
+   "E1": {
+    "len": 10,
+    "r": [
+     [
+      0,
+      2.55,
+      3.45,
+      0.9,
+      1.9,
+      "w"
+     ],
+     [
+      0,
+      6.55,
+      7.45,
+      0.9,
+      1.9,
+      "w"
+     ],
+     [
+      1,
+      2.55,
+      3.45,
+      3.7,
+      4.7,
+      "w"
+     ],
+     [
+      1,
+      6.55,
+      7.45,
+      3.7,
+      4.7,
+      "w"
+     ]
+    ]
+   },
+   "S2": {
+    "len": 12,
+    "r": [
+     [
+      0,
+      1.31,
+      2.318,
+      0.9,
+      1.9,
+      "w"
+     ],
+     [
+      0,
+      6.608,
+      7.508,
+      0.05,
+      2.05,
+      "d"
+     ],
+     [
+      0,
+      9.682,
+      10.69,
+      0.9,
+      1.9,
+      "w"
+     ],
+     [
+      1,
+      1.896,
+      2.904,
+      3.7,
+      4.7,
+      "w"
+     ],
+     [
+      1,
+      5.55,
+      6.45,
+      2.85,
+      5.03,
+      "d"
+     ],
+     [
+      1,
+      9.096,
+      10.104,
+      3.7,
+      4.7,
+      "w"
+     ]
+    ]
+   },
+   "N3": {
+    "len": 12,
+    "r": [
+     [
+      0,
+      4.157,
+      5.021,
+      0.9,
+      1.9,
+      "w"
+     ],
+     [
+      0,
+      6.626,
+      7.49,
+      0.9,
+      1.9,
+      "w"
+     ],
+     [
+      1,
+      1.618,
+      2.482,
+      3.7,
+      4.7,
+      "w"
+     ],
+     [
+      1,
+      9.518,
+      10.382,
+      3.7,
+      4.7,
+      "w"
+     ]
+    ]
+   }
+  },
+  "wwr": [
+   0.06,
+   0.0514,
+   0.0643,
+   0.0321,
+   0.3
+  ],
+  "errs": []
+ },
+ "pl-maz-olg-L.json": {
+  "sc": {
+   "site": {
+    "Index /100": 83,
+    "Olgyay fit /100": 87,
+    "Form factor": 0.67,
+    "Albedo fit /100": null,
+    "Wall albedo": null,
+    "Window fit /100": 69,
+    "Plan form": "L",
+    "Own shade, winter %": 8,
+    "Own shade, summer %": 4
+   },
+   "roof": {
+    "Index /100": 100,
+    "Roof": "gable",
+    "Pitch (°)": 52,
+    "Pitch, % of the best": 100,
+    "Best pitch (°)": 46,
+    "Roof area (m²)": 194.9,
+    "Ridge height (m)": 11.12,
+    "Roof albedo fit /100": null,
+    "Roof albedo": null
+   },
+   "openings": {
+    "Index /100": 79,
+    "WWR fit /100": 95,
+    "Shading fit /100 by facade": {
+     "S": null,
+     "N": null,
+     "E": null,
+     "W": null
+    },
+    "Shape fit /100 by facade": {
+     "S": 76,
+     "N": 42,
+     "E": 68,
+     "W": 68
+    },
+    "Clerestory glass (m²)": 0,
+    "Clerestory WWR fit /100": null,
+    "Windows by facade": {
+     "S (faces S)": 2,
+     "N (faces N)": 4,
+     "E (faces E)": 2,
+     "W (faces W)": 4
+    }
+   },
+   "ventilation": {
+    "Index /100": 60,
+    "Winter wind, open ground at eaves (m/s)": 3.91,
+    "Winter wind at the windward walls (m/s)": 3.91,
+    "Winter wind cut (%)": 0,
+    "Summer air speed at the inlet windows (m/s)": 2.24,
+    "Summer cross flow (m³/h)": 25788,
+    "Summer air changes (1/h)": 26.5,
+    "Roof windows in the stack": 0,
+    "Summer stack flow through the roof windows (m³/h)": 0,
+    "Stack height inlets to roof windows (m)": 0,
+    "Summer wind + stack flow (m³/h)": 25788,
+    "Planting": 0,
+    "Detached walls": 0,
+    "Water bodies": 0,
+    "Water evaporated, hottest month (L/day)": 0,
+    "Water cooling at the house, hottest afternoon (K)": 0,
+    "Floor cross-ventilable %": 100,
+    "Floor single-sided %": 0,
+    "Floor beyond reach %": 0,
+    "Glass facing the winter wind unsheltered %": 6,
+    "Windward wall self-sheltered %": 0,
+    "Turbine on": false,
+    "Turbine rotor diameter (m)": 2,
+    "Turbine hub height (m)": 9,
+    "Turbine hub mean wind (m/s)": null,
+    "Turbine electricity (kWh/year)": null,
+    "PV electricity (kWh/year)": 0,
+    "Wind + sun electricity (kWh/year)": 0
+   },
+   "visualization": {
+    "Render look": "whitewash + tile",
+    "Render sun": "12.0 h",
+    "Render finish": "photo"
+   }
+  },
+  "walls": {
+   "W0": {
+    "len": 8,
+    "r": [
+     [
+      0,
+      1.9,
+      6.1,
+      0.9,
+      2.1,
+      "w"
+     ],
+     [
+      1,
+      1.9,
+      6.1,
+      3.9,
+      5.1,
+      "w"
+     ]
+    ]
+   },
+   "W1": {
+    "len": 6,
+    "r": [
+     [
+      0,
+      1.425,
+      4.575,
+      0.9,
+      2.1,
+      "w"
+     ],
+     [
+      1,
+      1.425,
+      4.575,
+      3.9,
+      5.1,
+      "w"
+     ]
+    ]
+   },
+   "E2": {
+    "len": 14,
+    "r": [
+     [
+      0,
+      4.9,
+      9.1,
+      0.9,
+      2.1,
+      "w"
+     ],
+     [
+      1,
+      4.9,
+      9.1,
+      3.9,
+      5.1,
+      "w"
+     ]
+    ]
+   },
+   "S3": {
+    "len": 12,
+    "r": [
+     [
+      0,
+      0.75,
+      11.25,
+      0.9,
+      2.1,
+      "w"
+     ],
+     [
+      1,
+      0.75,
+      11.25,
+      3.9,
+      5.1,
+      "w"
+     ]
+    ]
+   },
+   "N4": {
+    "len": 8,
+    "r": [
+     [
+      0,
+      3.5,
+      4.5,
+      0.9,
+      2.1,
+      "w"
+     ],
+     [
+      1,
+      3.5,
+      4.5,
+      3.9,
+      5.1,
+      "w"
+     ]
+    ]
+   },
+   "N5": {
+    "len": 4,
+    "r": [
+     [
+      0,
+      1.75,
+      2.25,
+      0.9,
+      2.1,
+      "w"
+     ],
+     [
+      1,
+      1.75,
+      2.25,
+      3.9,
+      5.1,
+      "w"
+     ]
+    ]
+   }
+  },
+  "wwr": [
+   0.35,
+   0.05,
+   0.12,
+   0.21,
+   0.3
+  ],
+  "errs": []
+ }
+}
