@@ -13,9 +13,10 @@
     "Own shade, summer %": 0
    },
    "roof": {
-    "Index /100": 86,
+    "Index /100": 65,
     "Roof": "gable",
     "Pitch (°)": 38,
+    "Pitch score /100": 53,
     "Pitch, % of the best": 99,
     "Best pitch (°)": 46,
     "Roof area (m²)": 200.2,
@@ -268,6 +269,7 @@
     "Index /100": 100,
     "Roof": "gable",
     "Pitch (°)": 52,
+    "Pitch score /100": 100,
     "Pitch, % of the best": 100,
     "Best pitch (°)": 46,
     "Roof area (m²)": 194.9,
