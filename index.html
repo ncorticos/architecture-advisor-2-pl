@@ -692,7 +692,7 @@ body.in-study .foot-refs{display:none}
 .bench .rgroup.palette .btn{font-size:11.5px; padding:4px 6px; white-space:normal; line-height:1.2; text-align:left}
 .bench .sidegrp{display:flex; flex-direction:column; gap:4px}
 .placebar{display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin:6px 0 10px}
-.placefigs{display:flex; flex-wrap:wrap; gap:18px 24px; margin:0 0 14px; width:100%}
+.placefigs{display:flex; flex-wrap:wrap; align-items:flex-start; gap:18px 24px; margin:0 0 14px; width:100%}
 .placefigs figure{margin:0}
 .placefigs .placecol{display:flex; flex-direction:column; gap:18px; flex:1 1 0; min-width:0}
 .placefigs canvas{display:block; border:1px solid var(--line); border-radius:6px; background:#fff}
@@ -11282,7 +11282,7 @@ function wgValid(o) {
 /** The reading made light enough to keep: the shapes to the metre, thinned past 6000 points. */
 function wgCompact(o, at) {
   const all = o.water.concat(o.green).reduce((a, f) => a + f.pts.length, 0), k = Math.max(1, Math.ceil(all / 6000));
-  const thin = f => ({ pts:f.pts.filter((q, i) => i % k === 0 || i === f.pts.length - 1).map(q => [Math.round(q[0]), Math.round(q[1])]), line:!!f.line });
+  const thin = f => ({ pts:f.pts.filter((q, i) => i % k === 0 || i === f.pts.length - 1).map(q => [Math.round(q[0]), Math.round(q[1])]), line:!!f.line, k:f.k || undefined, lt:f.lt || undefined, lc:f.lc || undefined });
   return { water:o.water.map(thin), green:o.green.map(thin), dW:o.dW === null ? null : Math.round(o.dW), dG:o.dG === null ? null : Math.round(o.dG), sc:o.sc, at:at || new Date().toISOString().slice(0, 10) };
 }
 try { const a = JSON.parse(localStorage.getItem(LS_WG) || '[]');
@@ -11320,6 +11320,8 @@ async function placeWaterGreenRead(lat, lon) {
     const add = (geo, line) => { if (!Array.isArray(geo)) return; const cut = geo.some(o => !o), runs = [[]];
       geo.forEach(o => o ? runs[runs.length - 1].push(o) : runs.push([]));
       runs.forEach(r => { if (r.length < 2) return; const f = { pts:loc(r), line:line || cut || r.length < 4 };
+        if (kind === green) { f.k = tg.natural === 'scrub' ? 'scrub' : tg.natural === 'wetland' ? 'wet' : 'wood';
+          if (tg.leaf_type) f.lt = String(tg.leaf_type).slice(0, 14); if (tg.leaf_cycle) f.lc = String(tg.leaf_cycle).slice(0, 14); }
         /* a garden pond or a clump of trees is not the water or the wood that changes the air: under 2000 m² (water) or 1000 m² (green) it is left out */
         if (!f.line) { let A = 0; f.pts.forEach((q, i) => { const w = f.pts[(i + 1) % f.pts.length]; A += q[0] * w[1] - w[0] * q[1]; }); if (Math.abs(A) / 2 < (kind === water ? 2000 : 1000)) return; }
         kind.push(f); }); };
@@ -11430,28 +11432,153 @@ function placeMap(P, size) {
   return cv;
 }
 /** The section along the fall line, uphill on the left, with the cold-air pool drawn where the ground is lowest. */
+/** What the section line crosses: for each step d along it, the water or the wood it stands in. A shape the map's square
+   clipped (a run that starts and ends on the square's edge) is closed along that edge; a river is a line, met where it
+   crosses the section. */
+function placeAlong(P, d0, d1, step) {
+  const out = []; if (!P.wg || P.wg.failed) return out;
+  const sx = Math.sin(P.fall * RAD), sy = Math.cos(P.fall * RAD), E = 1550;
+  const closed = f => !f.line || (f.pts.length >= 4 && [f.pts[0], f.pts[f.pts.length - 1]].every(q => Math.max(Math.abs(q[0]), Math.abs(q[1])) > E));
+  const inside = (P2, x, y) => { let c = false; for (let i = 0, j = P2.length - 1; i < P2.length; j = i++) { const a = P2[i], b = P2[j];
+    if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
+  const W = P.wg.water.filter(closed), G = P.wg.green.filter(closed), R = P.wg.water.filter(f => !closed(f));
+  for (let d = d0; d <= d1 + 1e-6; d += step) {
+    const x = sx * d, y = sy * d, g = G.find(f => inside(f.pts, x, y));
+    out.push({ d, w:W.some(f => inside(f.pts, x, y)), g:g ? (g.k || 'wood') : null, lt:g ? g.lt || '' : '', r:false });
+  }
+  /* the rivers: where a line crosses the section */
+  R.forEach(f => { for (let i = 1; i < f.pts.length; i++) { const a = f.pts[i - 1], b = f.pts[i];
+    const ex = b[0] - a[0], ey = b[1] - a[1], den = sx * ey - sy * ex; if (Math.abs(den) < 1e-9) continue;
+    const u = (a[0] * ey - a[1] * ex) / den, v = (a[0] * sy - a[1] * sx) / den;
+    if (v >= 0 && v <= 1 && u >= d0 && u <= d1) { const k = Math.round((u - d0) / step); if (out[k]) out[k].r = true; } } });
+  return out;
+}
+/** The species a wood on the section is made of: the site's flora (its NUTS III planting list), cut to the conifers or the
+   broadleaves when OpenStreetMap says the wood is needle- or broad-leaved; scrub from the bushes. */
+const placeSpec = k => { const q = TREE_SPECIES[k]; return q ? (q.like ? Object.assign({}, placeSpec(q.like), q) : q) : null; };
+const placeConifer = q => /^(tiered|cone|column|umbrella)$/.test(q.form || '') || /^(Pinus|Picea|Abies|Larix|Taxus|Juniperus|Cupressus|Cedrus|Pseudotsuga|Chamaecyparis)/.test(q.sci || '');
+function placeSpecies(nuts, kind, lt) {
+  const F = PLANTING[nuts] || PLANTING[Object.keys(PLANTING)[0]], keys = (kind === 'scrub' ? F.bushes : F.trees) || [];
+  let L = keys.filter(k => placeSpec(k));
+  if (kind === 'wood' && /needle/.test(lt)) { const c = L.filter(k => placeConifer(placeSpec(k))); if (c.length) L = c; }
+  if (kind === 'wood' && /broad/.test(lt)) { const c = L.filter(k => !placeConifer(placeSpec(k))); if (c.length) L = c; }
+  return L.length ? L : Object.keys(TREE_SPECIES).filter(k => (TREE_SPECIES[k].kind || 'tree') === (kind === 'scrub' ? 'bush' : 'tree')).slice(0, 3);
+}
+const placeShade = (hex, f) => { const n = parseInt((hex || '#3E7A3E').slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255];
+  return 'rgb(' + c.map(v => Math.round(f > 1 ? v + (255 - v) * (f - 1) : v * f)).join(',') + ')'; };
+/** One tree on the section, standing at (x, y) on the ground, hp px tall, in its species' own form and colours: conifers
+   dark and pointed (a fringed cone, a column, the tiers of a pine, the umbrella of a stone pine), broadleaves rounded
+   from overlapping lobes lit from the upper left; deciduous a little lighter. rnd is the tree's own seed. */
+function placeTreeDraw(g, x, y, hp, q, rnd, back) {
+  const form = q.form || (q.kind === 'bush' ? 'mound' : 'ball'), H = Math.max(4, hp), cw = Math.max(3, H * Math.min(0.9, (q.spr || 0.5) * 1.15));
+  const decid = (TREE_WINTER[q.key] || 1) < 1, base = q.c || '#3E7A3E', k0 = back ? 0.72 : 1;
+  const body = placeShade(base, (decid ? 1.08 : 0.92) * k0), dark = placeShade(base, 0.62 * k0), lite = placeShade(base, 1.35), bark = placeShade(q.bark || '#5A4A3C', k0);
+  const trH = q.kind === 'bush' ? 0 : H * clamp((q.tr || H * 0.3) / (q.h || 10), 0.08, 0.7);
+  if (trH > 0) { g.strokeStyle = bark; g.lineWidth = Math.max(1, cw * 0.07); g.lineCap = 'round';
+    g.beginPath(); g.moveTo(x, y); g.lineTo(x + (rnd() - 0.5) * cw * 0.06, y - trH - (form === 'umbrella' ? 0 : H * 0.12)); g.stroke();
+    if (form === 'umbrella') { g.lineWidth *= 0.7; g.beginPath(); g.moveTo(x, y - trH * 0.8); g.lineTo(x - cw * 0.22, y - trH - 1); g.moveTo(x, y - trH * 0.85); g.lineTo(x + cw * 0.25, y - trH - 1); g.stroke(); } }
+  const blob = (cx, cy, rx, ry, n, col) => { g.fillStyle = col; for (let i = 0; i < n; i++) { const a = i / n * 2 * Math.PI + rnd() * 0.6, r = 0.55 + rnd() * 0.25;
+    g.beginPath(); g.ellipse(cx + Math.cos(a) * rx * 0.5, cy + Math.sin(a) * ry * 0.5, rx * r, ry * r, 0, 0, 2 * Math.PI); g.fill(); } };
+  const fringe = (pts) => { g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); };
+  const top = y - H, cb = y - trH;
+  if (form === 'cone' || form === 'column' || form === 'pyramid' && placeConifer(q)) {
+    const w = form === 'column' ? cw * 0.55 : cw, n = Math.max(4, Math.round((cb - top) / 3)), pts = [[x, top]];
+    for (let i = 1; i <= n; i++) { const u = i / n, hw = w / 2 * (form === 'column' ? Math.sin(Math.min(1, u * 1.6) * Math.PI / 2) : Math.pow(u, 0.9));
+      pts.push([x + hw * (i % 2 ? 1 : 0.78), top + (cb - top) * u]); }
+    const R = pts.slice(1).reverse().map(p => [2 * x - p[0], p[1]]);
+    fringe(pts.concat(R)); g.fillStyle = body; g.fill(); g.strokeStyle = dark; g.lineWidth = 0.7; g.stroke();
+    g.fillStyle = dark; fringe([[x, top + 1], [x + w * 0.04, cb], [x + w * 0.45, cb], ...pts.slice(1).filter((p, i) => i % 2 === 0).reverse()]); g.globalAlpha = 0.35; g.fill(); g.globalAlpha = 1;
+  } else if (form === 'tiered') {
+    const tiers = 3 + Math.round(rnd()), th = (cb - top) / tiers;
+    for (let i = 0; i < tiers; i++) { const yy = cb - th * (i + 0.5), w = cw * (1 - i / (tiers + 0.6)) * (0.8 + rnd() * 0.3), off = (rnd() - 0.5) * cw * 0.15;
+      blob(x + off, yy, w / 2, th * 0.5, 5, body);
+      g.fillStyle = dark; g.beginPath(); g.ellipse(x + off + w * 0.06, yy + th * 0.2, w / 2.2, th * 0.3, 0, 0, Math.PI); g.fill(); }
+  } else if (form === 'umbrella' || form === 'dragon') {
+    const cy = top + (cb - top) * 0.45, rx = cw * 0.62, ry = Math.max(2, (cb - top) * 0.55);
+    blob(x, cy, rx, ry, 7, body); g.fillStyle = dark; g.beginPath(); g.ellipse(x, cy + ry * 0.45, rx * 0.95, ry * 0.32, 0, 0, Math.PI); g.fill();
+    blob(x - rx * 0.25, cy - ry * 0.25, rx * 0.5, ry * 0.4, 3, lite);
+  } else if (form === 'fountain') {
+    g.strokeStyle = body; g.lineWidth = 1.1; for (let i = 0; i < 9; i++) { const a = -Math.PI / 2 + (i / 8 - 0.5) * 1.6; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a) * cw * 0.2, y - H * 0.7, x + Math.cos(a) * cw * 0.6, y + Math.sin(a) * H); g.stroke(); }
+  } else if (form === 'fan') {
+    g.strokeStyle = body; g.lineWidth = 1.2; for (let i = 0; i < 7; i++) { const a = -Math.PI / 2 + (i / 6 - 0.5) * 2.2; g.beginPath(); g.moveTo(x, y - H * 0.3); g.lineTo(x + Math.cos(a) * cw * 0.6, y - H * 0.3 + Math.sin(a) * H * 0.7); g.stroke(); }
+  } else {
+    /* broadleaves and bushes: lobes in the crown's own outline */
+    const bush = form === 'mound' || q.kind === 'bush', rx = cw / 2 * (form === 'oval' ? 0.8 : form === 'dome' ? 1.1 : 1), ry = bush ? H * 0.55 : (cb - top) / 2 + H * 0.06;
+    const cy = bush ? y - ry * 0.8 : top + ry, flat = form === 'dome' || form === 'vase';
+    blob(x, cy, rx, ry, 8, body);
+    g.save(); g.beginPath(); g.rect(x - rx * 1.5, cy, rx * 3, ry * 2); g.clip(); blob(x + rx * 0.12, cy + ry * 0.15, rx * 0.9, ry * 0.85, 5, dark); g.restore();
+    blob(x - rx * 0.3, cy - ry * (flat ? 0.3 : 0.35), rx * 0.45, ry * 0.4, 3, lite);
+  }
+}
+const PLACE_TREE = { wood:{ h:15, gap:8, fill:'rgba(21,94,46,.55)', line:'rgba(21,94,46,.9)' }, scrub:{ h:3, gap:3, fill:'rgba(77,124,15,.45)', line:'rgba(63,98,18,.85)' },
+  wet:{ h:1, gap:2, fill:'rgba(13,148,136,.35)', line:'rgba(15,118,110,.8)' } };
+/** The section along the fall line, uphill on the left, with the cold-air pool drawn where the ground is lowest, the water
+   and woods it crosses, and the windy top marked above the summit. */
 function placeSection(P, w, h) {
   const W = Math.round(w || 300), Hh = Math.round(h || 300), { cv, g } = placeCanvas(W, Hh), pr = P.prof.filter(p => isFinite(p.h));
   if (pr.length < 3) return cv;
+  const d0 = pr[0].d, d1 = pr[pr.length - 1].d;
+  const hAt = d => { let k = 1; while (k < pr.length - 1 && pr[k].d < d) k++; const a = pr[k - 1], b = pr[k], u = b.d > a.d ? clamp((d - a.d) / (b.d - a.d), 0, 1) : 0; return a.h + (b.h - a.h) * u; };
+  const step = 5, along = placeAlong(P, d0, d1, step);
   let lo = Infinity, hi = -Infinity; pr.forEach(p => { lo = Math.min(lo, p.h); hi = Math.max(hi, p.h); });
-  const span = Math.max(hi - lo, 20), d0 = pr[0].d, d1 = pr[pr.length - 1].d, top = 22, bot = Hh - 18;
+  const tallOf = (kind, lt) => kind === 'wet' ? 1 : placeSpecies(P.nuts, kind, lt).reduce((m, k) => Math.max(m, placeSpec(k).h || 10), 1);
+  along.forEach(a => { if (a.g) hi = Math.max(hi, hAt(a.d) + tallOf(a.g, a.lt)); });
+  const top1 = pr.reduce((a, b) => b.h > a.h ? b : a), windy = top1.h - lo > 8;
+  const span = Math.max(hi - lo, 20), top = windy ? 50 : 22, bot = Hh - 18;
   const kx = (W - 16) / (d1 - d0), ky = Math.min((bot - top) / span, 10 * kx);
   const X = d => 8 + (d - d0) * kx, Y = h => bot - (h - lo) * ky;
   /* the cold air: a lake of the lowest fifth of the section, wherever the ground lies under it */
-  const lake = lo + span * 0.18;
+  const gspan = Math.max(Math.max(...pr.map(p => p.h)) - lo, 20), lake = lo + gspan * 0.18;
   g.fillStyle = 'rgba(37,99,235,.18)'; g.fillRect(X(d0), Y(lake), X(d1) - X(d0), bot - Y(lake));
+  /* the woods: a canopy at the trees' height, its crowns as close as the trees stand */
+  const runs = (key, f) => { let r = null; along.forEach((a, i) => { const v = f(a); if (v && r && r.v === v) r.b = i; else { if (r) key.push(r); r = v ? { v, a:i, b:i } : null; } }); if (r) key.push(r); return key; };
+  const woodRuns = runs([], a => a.g ? a.g + '|' + a.lt : null);
+  const ground = [];
+  woodRuns.forEach(r => {
+    const [kind, lt] = r.v.split('|'), da = along[r.a].d - step / 2, db = along[r.b].d + step / 2;
+    if (kind === 'wet') { const T = PLACE_TREE.wet; g.strokeStyle = T.line; g.lineWidth = 0.8;
+      for (let d = da; d <= db; d += 1.5 / kx) { const x = X(d), y = Y(hAt(d)), hh = 3 + 3 * Math.abs(Math.sin(d * 7.3)); g.beginPath(); g.moveTo(x, y); g.lineTo(x + 1, y - hh); g.stroke(); } return; }
+    const keys = placeSpecies(P.nuts, kind, lt), specs = keys.map(k => Object.assign({ key:k }, placeSpec(k)));
+    let seed = Math.abs(Math.round(da * 7 + db)) + 1; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const hm = specs.reduce((a, q) => Math.max(a, q.h || 10), 1), wpx = Math.max(4, hm * ky * Math.min(0.9, specs[0].spr * 1.15 || 0.5)) * 0.46;
+    [true, false].forEach(back => {
+      for (let x = X(da) + (back ? wpx / 2 : 0); x <= X(db); x += wpx) {
+        const q = specs[Math.floor(rnd() * specs.length)], d = d0 + (x - 8) / kx, hh = (q.h || 10) * (0.82 + rnd() * 0.25) * (back ? 0.9 : 1);
+        placeTreeDraw(g, x, Y(hAt(d)) + (back ? 0 : 1), hh * ky, q, rnd, back);
+      }
+    });
+    const xc = (X(da) + X(db)) / 2, wr = X(db) - X(da);
+    let gmax = -Infinity; for (let d = da; d <= db; d += step) gmax = Math.max(gmax, hAt(d));
+    if (wr > 70) ground.push({ x:xc, y:Y(gmax + hm * 1.08) - 5, s:keys.slice(0, 2).map(k => { const q = placeSpec(k); return LANG === 'en' ? q.en : q.pt; }).join(', ') });
+  });
+  /* the ground */
   g.beginPath(); g.moveTo(X(d0), Hh); pr.forEach(p => g.lineTo(X(p.d), Y(p.h))); g.lineTo(X(d1), Hh); g.closePath();
-  g.fillStyle = '#e9e3d6'; g.fill(); g.strokeStyle = '#7b6a4f'; g.lineWidth = 1.2;
+  g.fillStyle = '#e9e3d6'; g.fill();
+  /* the water: a sheet to the lower of its two shores, the ground under it */
+  runs([], a => a.w).forEach(r => {
+    const da = along[r.a].d - step / 2, db = along[r.b].d + step / 2, lv = Math.min(hAt(da), hAt(db));
+    g.beginPath(); g.moveTo(X(da), Y(lv));
+    for (let d = da; d <= db; d += step) g.lineTo(X(d), Y(Math.min(lv, hAt(d)) - 0.0001));
+    g.lineTo(X(db), Y(lv)); g.closePath(); g.fillStyle = 'rgba(37,99,235,.55)'; g.fill();
+    g.strokeStyle = '#1D4ED8'; g.lineWidth = 2; g.beginPath(); g.moveTo(X(da), Y(lv)); g.lineTo(X(db), Y(lv)); g.stroke();
+  });
+  g.strokeStyle = '#7b6a4f'; g.lineWidth = 1.2;
   g.beginPath(); pr.forEach((p, k) => k ? g.lineTo(X(p.d), Y(p.h)) : g.moveTo(X(p.d), Y(p.h))); g.stroke();
+  /* a river met by the line: a blue notch on the ground */
+  along.forEach(a => { if (!a.r) return; const x = X(a.d), y = Y(hAt(a.d));
+    g.fillStyle = '#1D4ED8'; g.beginPath(); g.moveTo(x - 4, y - 1); g.lineTo(x + 4, y - 1); g.lineTo(x, y + 4); g.closePath(); g.fill(); });
+  g.font = 'italic 10px ' + getComputedStyle(document.body).fontFamily; g.fillStyle = '#3F6212'; g.textAlign = 'center';
+  ground.forEach(n => g.fillText(n.s, clamp(n.x, 60, W - 60), Math.max(24, n.y)));
+  g.font = '11px ' + getComputedStyle(document.body).fontFamily;
   g.fillStyle = '#2563EB'; g.textAlign = 'left';
   const low = pr.reduce((a, b) => b.h < a.h ? b : a);
   if (Y(lake) < bot - 4) g.fillText(t('cold air'), clamp(X(low.d) - 20, 10, W - 60), Y(lake) - 4);
-  /* the top: the whole of the wind blows over it */
-  const top1 = pr.reduce((a, b) => b.h > a.h ? b : a);
-  if (top1.h - lo > 8) {
-    const tx = clamp(X(top1.d), 40, W - 40), ty = Math.max(Y(top1.h), 58);
+  /* the top: the whole of the wind blows over it — the waves and the words above the summit and its trees */
+  if (windy) {
+    let crown = top1.h; along.forEach(a => { if (a.g && Math.abs(a.d - top1.d) < 40) crown = Math.max(crown, hAt(a.d) + tallOf(a.g, a.lt)); });
+    const tx = clamp(X(top1.d), 40, W - 40), ty = Y(crown) - 6;
     g.strokeStyle = '#1D4ED8'; g.lineWidth = 1.1; g.beginPath();
-    [-14, -9, -4].forEach((o, k) => { const x0 = tx - 16 + k * 3, y0 = ty + o - 4; g.moveTo(x0, y0); g.quadraticCurveTo(x0 + 6, y0 - 3, x0 + 12, y0); g.quadraticCurveTo(x0 + 18, y0 + 3, x0 + 24, y0); });
+    [-14, -9, -4].forEach((o, k) => { const x0 = tx - 16 + k * 3, y0 = ty + o; g.moveTo(x0, y0); g.quadraticCurveTo(x0 + 6, y0 - 3, x0 + 12, y0); g.quadraticCurveTo(x0 + 18, y0 + 3, x0 + 24, y0); });
     g.stroke(); g.fillStyle = '#1D4ED8'; g.textAlign = tx > W - 70 ? 'right' : tx < 70 ? 'left' : 'center';
     g.fillText(t('windy top'), clamp(tx, 10, W - 10), ty - 22);
   }
@@ -11463,6 +11590,7 @@ function placeSection(P, w, h) {
   g.textAlign = 'right'; g.fillText(compass16(P.fall), W - 8, 13);
   g.textAlign = 'center'; g.fillStyle = '#7b838b';
   g.fillText(fmt(d1 - d0, 0) + ' m · ' + t('vertical') + ' ×' + fmt(Math.max(1, ky / kx), 0), W / 2, Hh - 4);
+  cv._along = { w:along.some(a => a.w || a.r), g:along.some(a => a.g) };
   return cv;
 }
 /** The horizon read from the ground, east to west through the equator, under the winter solstice's sun. */
@@ -11495,11 +11623,11 @@ function placeHorizon(P, w, h) {
 }
 /** The Place figures across the page's width: on a wide page the map square on the left, the section and the horizon
    one over the other filling the rest; on a narrow one all three under one another at the full width. */
-function placeLayout(W) {
+function placeLayout(W, fit) {
   W = Math.max(280, Math.floor(W) - 2);
   if (W >= 760) {
-    const map = Math.round(Math.min(620, Math.max(320, W * 0.42))), w = W - map - 24;
-    const sec = Math.round(Math.max(220, (map - 110) / 2)), hor = sec;
+    const map0 = Math.round(Math.min(620, Math.max(320, W * 0.42))), sec = Math.round(Math.max(220, (map0 - 110) / 2)), hor = sec;
+    const map = fit ? Math.round(clamp(fit, 260, map0 + 60)) : map0, w = W - map - 24;
     return { W, wide:true, map, w, sec, hor };
   }
   return { W, wide:false, map:Math.min(W, 520), w:W, sec:Math.round(Math.max(220, W * 0.6)), hor:Math.round(Math.max(200, W * 0.55)) };
@@ -11517,18 +11645,27 @@ function sitePlacement(host, S) {
   const status = bar.appendChild(el('span', { class:'hint', style:'margin:0' }));
   const out = box.appendChild(el('div'));
   const draw = P => {
-    out.innerHTML = '';
+    P.nuts = S.nuts; out.innerHTML = '';
     const figs = out.appendChild(el('div', { class:'placefigs' }));
     const fig = (par, cv, cap, w) => par.appendChild(el('figure', { style:'width:' + w + 'px;max-width:100%' }, [cv, el('figcaption', { text:cap })]));
-    const L = placeLayout(figs.clientWidth || out.clientWidth || host.clientWidth || 900);
+    const L = placeLayout(figs.clientWidth || out.clientWidth || host.clientWidth || 900, draw._fit ? out._placeFit : 0);
     fig(figs, placeMap(P, L.map), t('3 km round the site — green: mid-slope facing south to south-west; red: valley floor, crest or a slope turned away; blue waves: the windy tops; blue: water; dark green: woods and wet ground. Square: the house; circle: a better place nearby.'), L.map);
     const col = L.wide ? figs.appendChild(el('div', { class:'placecol' })) : figs;
-    fig(col, placeSection(P, L.w, L.sec), t('Section down the fall line — at night the cold air drains down and pools at the bottom; the top takes the whole wind.'), L.w);
+    const scv = placeSection(P, L.w, L.sec), sa = scv._along || {};
+    fig(col, scv, t('Section down the fall line — at night the cold air drains down and pools at the bottom; the top takes the whole wind.')
+      + (sa.w || sa.g ? ' ' + t('Water and woods crossed by the line, the woods with the site’s own trees at their height — conifers dark and pointed, broadleaves rounded.') : ''), L.w);
     fig(col, placeHorizon(P, L.w, L.hor), t('The horizon from the site and the sun of the winter solstice — faint where the ground hides it.'), L.w);
     out._placeW = L.W;
+    /* the map's figure ends level with the column beside it: its side trimmed by the difference, twice at most */
+    if (L.wide && !draw._fit) {
+      const mf = figs.firstChild, diff = mf.offsetHeight - col.offsetHeight;
+      if (Math.abs(diff) > 3) { draw._fit = true; out._placeFit = Math.round(L.map - diff); try { draw(P); } finally { draw._fit = false; } return; }
+    }
     if (!out._placeRO && window.ResizeObserver) {
       let tm = 0; out._placeRO = new ResizeObserver(() => { clearTimeout(tm); tm = setTimeout(() => {
-        const w = out.clientWidth; if (w > 0 && out._placeP && Math.abs(w - (out._placeW || 0)) > 40) draw(out._placeP); }, 200); });
+        const w = out.clientWidth, mf = out.querySelector('.placefigs > figure'), cl = out.querySelector('.placecol');
+        const off = mf && cl && cl.offsetHeight > 0 ? Math.abs(mf.offsetHeight - cl.offsetHeight) > 3 : false;
+        if (w > 0 && out._placeP && (Math.abs(w - (out._placeW || 0)) > 40 || (off && !out._placeFitTried))) { out._placeFitTried = !(Math.abs(w - (out._placeW || 0)) > 40); draw(out._placeP); } }, 200); });
       out._placeRO.observe(out);
     }
     out._placeP = P;
@@ -15656,6 +15793,34 @@ const gelCount = f => { const us = faceUnits(f); return winsOf(f).reduce((a, x) 
  /* --------------------------------------------------------------- 9. VENTILATION -- */
 /* The species that drop their leaves for the winter: their crown keeps a share of its summer density — bare twigs about
    0.45, the marcescent oaks that hold their dry leaves about 0.7 — a teaching figure of the order windbreak studies give. */
+/** Every tree and bush the planting offers, by key (the ventilation page and the Place section draw from it). */
+const TREE_SPECIES = {
+    dab:{ pt:'dąb szypułkowy', en:'pedunculate oak', sci:'Quercus robur', kind:'tree', form:'dome', h:16, d:0.6, tr:4, spr:0.5, tw:1.5, c:'#4E7A3A', bark:'#5A4A3C' },
+    buk:{ pt:'buk zwyczajny', en:'European beech', sci:'Fagus sylvatica', kind:'tree', form:'dome', h:16, d:0.65, tr:4, spr:0.5, tw:1.5, c:'#4A7A3A', bark:'#8A8A86' },
+    sosna:{ pt:'sosna zwyczajna', en:'Scots pine', sci:'Pinus sylvestris', kind:'tree', form:'tiered', h:18, d:0.55, tr:9, spr:0.42, tw:1.1, c:'#4B6F5C', bark:'#6B4A3A', barkTop:'#C9773F' },
+    swierk:{ pt:'świerk pospolity', en:'Norway spruce', sci:'Picea abies', kind:'tree', form:'cone', p:1, h:20, d:0.8, tr:5, spr:0.35, tw:1.3, c:'#2E5A3A', bark:'#5A4A3C' },
+    jodla:{ pt:'jodła pospolita', en:'silver fir', sci:'Abies alba', kind:'tree', form:'cone', p:1, h:20, d:0.8, tr:6, spr:0.35, tw:1.3, c:'#2A5232', bark:'#7A756E' },
+    modrzew:{ pt:'modrzew europejski', en:'European larch', sci:'Larix decidua', kind:'tree', form:'cone', h:18, d:0.5, tr:6, spr:0.35, tw:1.1, c:'#5E8A45', bark:'#6B5A48' },
+    brzoza:{ pt:'brzoza brodawkowata', en:'silver birch', sci:'Betula pendula', kind:'tree', form:'oval', airy:1, birch:1, h:14, d:0.35, tr:4, spr:0.3, tw:0.8, c:'#8BB257', bark:'#ECE8DF' },
+    lipa:{ pt:'lipa drobnolistna', en:'small-leaved lime', sci:'Tilia cordata', kind:'tree', form:'dome', h:16, d:0.65, tr:4, spr:0.5, tw:1.5, c:'#4A7A3A', bark:'#5E5A50', fl:'#E8E4A0', flN:8, flR:1.6 },
+    grab:{ pt:'grab pospolity', en:'European hornbeam', sci:'Carpinus betulus', kind:'tree', form:'oval', h:12, d:0.7, tr:3, spr:0.45, tw:1.2, c:'#3E7A38', bark:'#7A7A76' },
+    klon:{ pt:'klon zwyczajny', en:'Norway maple', sci:'Acer platanoides', kind:'tree', form:'oval', h:15, d:0.6, tr:4, spr:0.5, tw:1.3, c:'#4E8A3A', bark:'#5E5A54' },
+    jesion:{ pt:'jesion wyniosły', en:'European ash', sci:'Fraxinus excelsior', kind:'tree', form:'oval', airy:1, h:16, d:0.45, tr:5, spr:0.42, tw:1, c:'#7FA650', bark:'#8C877E' },
+    olsza:{ pt:'olsza czarna', en:'black alder', sci:'Alnus glutinosa', kind:'tree', form:'oval', h:16, d:0.6, tr:3, spr:0.3, tw:1, c:'#2F5E3A', bark:'#5A534C' },
+    wiaz:{ pt:'wiąz górski', en:'Wych elm', sci:'Ulmus glabra', kind:'tree', form:'oval', h:15, d:0.55, tr:4, spr:0.45, tw:1.2, c:'#4E7A3E', bark:'#6A625A' },
+    topola:{ pt:'topola osika', en:'European aspen', sci:'Populus tremula', kind:'tree', form:'column', h:14, d:0.45, tr:5, spr:0.35, tw:1, c:'#6E9E3A', bark:'#8F8A80' },
+    jarzab:{ pt:'jarząb pospolity', en:'rowan', sci:'Sorbus aucuparia', kind:'tree', form:'oval', h:8, d:0.5, tr:2.5, spr:0.45, tw:1, c:'#5E8A45', bark:'#6A5E54', fl:'#C03028', flN:8, flR:1.5 },
+    cis:{ pt:'cis pospolity', en:'European yew', sci:'Taxus baccata', kind:'tree', form:'cone', p:0.75, h:10, d:0.8, tr:1.5, spr:0.42, tw:1.3, c:'#24452E', bark:'#8A4A36', fl:'#D0302A', flN:7, flR:1.6 },
+    ostrokrzew:{ pt:'ostrokrzew kolczasty', en:'holly', sci:'Ilex aquifolium', kind:'tree', form:'cone', p:0.85, glossy:1, h:8, d:0.8, tr:1, spr:0.36, tw:1, c:'#1F4A2B', bark:'#8E8A80', fl:'#C8202A', flN:12, flR:1.8 },
+    jalowiec:{ pt:'jałowiec pospolity', en:'common juniper', sci:'Juniperus communis', kind:'tree', form:'cone', p:0.9, rough:1, h:4, d:0.7, tr:0.5, spr:0.4, tw:0.9, c:'#4E6A55', bark:'#6A5A4C', fl:'#2E3A5A', flN:7, flR:1.4 },
+    /* bushes */
+    leszczyna:{ pt:'leszczyna pospolita', en:'hazel', sci:'Corylus avellana', kind:'bush', form:'globe', h:3, d:0.6, tr:0, spr:0.7, c:'#4E7A3E' },
+    glog:{ pt:'głóg jednoszyjkowy', en:'hawthorn', sci:'Crataegus monogyna', kind:'bush', form:'mound', stems:4, h:3, d:0.6, tr:0, spr:0.55, c:'#4C7A3A', fl:'#B5222A', flN:10, flR:1.5, fl2:'#C03028', fl2N:6 },
+    bez:{ pt:'bez czarny', en:'elder', sci:'Sambucus nigra', kind:'bush', form:'globe', h:3, d:0.55, tr:0, spr:0.65, c:'#4E7A45', fl:'#F4F1E4', flN:8, flR:2 },
+    kalina:{ pt:'kalina koralowa', en:'guelder rose', sci:'Viburnum opulus', kind:'bush', form:'mound', glossy:1, h:2.5, d:0.6, tr:0, spr:0.6, c:'#3E7A40', fl:'#C03028', flN:9, flR:1.8 },
+    tarnina:{ pt:'tarnina', en:'blackthorn', sci:'Prunus spinosa', kind:'bush', form:'mound', spiny:1, h:2.5, d:0.65, tr:0, spr:0.7, c:'#3E6E38', fl:'#F4F1E4', flN:8, flR:1.6 },
+    deren:{ pt:'dereń świdwa', en:'dogwood', sci:'Cornus sanguinea', kind:'bush', form:'mound', stems:4, h:2.5, d:0.55, tr:0, spr:0.6, c:'#4E7A45', fl:'#2E2A4A', flN:7, flR:1.6 }
+  };
 const TREE_WINTER = { oak:0.45, castanheiro:0.45, vidoeiro:0.45, amieiro:0.45, freixo:0.45, poplar:0.45, lodao:0.45, pilriteiro:0.45, cornalheira:0.45,
   negral:0.7, cerquinho:0.7,
   lipa:0.45, dab:0.45, buk:0.45, brzoza:0.45, klon:0.45, jesion:0.45, wierzba:0.45, topola:0.45, olsza:0.45, grab:0.45, kasztanowiec:0.45, modrzew:0.45, glog:0.45, bez:0.45, leszczyna:0.45, wiaz:0.45, jarzab:0.45, kalina:0.45, tarnina:0.45, deren:0.45 };
@@ -15825,33 +15990,7 @@ function buildVentilation(host) {
      values a student can then tune per plant. Each entry carries its habit
      (form), foliage and bark colours, and the bloom or fruit it wears; `like`
      borrows the drawing of a close relative and overrides what differs. */
-  const SPECIES = {
-    dab:{ pt:'dąb szypułkowy', en:'pedunculate oak', sci:'Quercus robur', kind:'tree', form:'dome', h:16, d:0.6, tr:4, spr:0.5, tw:1.5, c:'#4E7A3A', bark:'#5A4A3C' },
-    buk:{ pt:'buk zwyczajny', en:'European beech', sci:'Fagus sylvatica', kind:'tree', form:'dome', h:16, d:0.65, tr:4, spr:0.5, tw:1.5, c:'#4A7A3A', bark:'#8A8A86' },
-    sosna:{ pt:'sosna zwyczajna', en:'Scots pine', sci:'Pinus sylvestris', kind:'tree', form:'tiered', h:18, d:0.55, tr:9, spr:0.42, tw:1.1, c:'#4B6F5C', bark:'#6B4A3A', barkTop:'#C9773F' },
-    swierk:{ pt:'świerk pospolity', en:'Norway spruce', sci:'Picea abies', kind:'tree', form:'cone', p:1, h:20, d:0.8, tr:5, spr:0.35, tw:1.3, c:'#2E5A3A', bark:'#5A4A3C' },
-    jodla:{ pt:'jodła pospolita', en:'silver fir', sci:'Abies alba', kind:'tree', form:'cone', p:1, h:20, d:0.8, tr:6, spr:0.35, tw:1.3, c:'#2A5232', bark:'#7A756E' },
-    modrzew:{ pt:'modrzew europejski', en:'European larch', sci:'Larix decidua', kind:'tree', form:'cone', h:18, d:0.5, tr:6, spr:0.35, tw:1.1, c:'#5E8A45', bark:'#6B5A48' },
-    brzoza:{ pt:'brzoza brodawkowata', en:'silver birch', sci:'Betula pendula', kind:'tree', form:'oval', airy:1, birch:1, h:14, d:0.35, tr:4, spr:0.3, tw:0.8, c:'#8BB257', bark:'#ECE8DF' },
-    lipa:{ pt:'lipa drobnolistna', en:'small-leaved lime', sci:'Tilia cordata', kind:'tree', form:'dome', h:16, d:0.65, tr:4, spr:0.5, tw:1.5, c:'#4A7A3A', bark:'#5E5A50', fl:'#E8E4A0', flN:8, flR:1.6 },
-    grab:{ pt:'grab pospolity', en:'European hornbeam', sci:'Carpinus betulus', kind:'tree', form:'oval', h:12, d:0.7, tr:3, spr:0.45, tw:1.2, c:'#3E7A38', bark:'#7A7A76' },
-    klon:{ pt:'klon zwyczajny', en:'Norway maple', sci:'Acer platanoides', kind:'tree', form:'oval', h:15, d:0.6, tr:4, spr:0.5, tw:1.3, c:'#4E8A3A', bark:'#5E5A54' },
-    jesion:{ pt:'jesion wyniosły', en:'European ash', sci:'Fraxinus excelsior', kind:'tree', form:'oval', airy:1, h:16, d:0.45, tr:5, spr:0.42, tw:1, c:'#7FA650', bark:'#8C877E' },
-    olsza:{ pt:'olsza czarna', en:'black alder', sci:'Alnus glutinosa', kind:'tree', form:'oval', h:16, d:0.6, tr:3, spr:0.3, tw:1, c:'#2F5E3A', bark:'#5A534C' },
-    wiaz:{ pt:'wiąz górski', en:'Wych elm', sci:'Ulmus glabra', kind:'tree', form:'oval', h:15, d:0.55, tr:4, spr:0.45, tw:1.2, c:'#4E7A3E', bark:'#6A625A' },
-    topola:{ pt:'topola osika', en:'European aspen', sci:'Populus tremula', kind:'tree', form:'column', h:14, d:0.45, tr:5, spr:0.35, tw:1, c:'#6E9E3A', bark:'#8F8A80' },
-    jarzab:{ pt:'jarząb pospolity', en:'rowan', sci:'Sorbus aucuparia', kind:'tree', form:'oval', h:8, d:0.5, tr:2.5, spr:0.45, tw:1, c:'#5E8A45', bark:'#6A5E54', fl:'#C03028', flN:8, flR:1.5 },
-    cis:{ pt:'cis pospolity', en:'European yew', sci:'Taxus baccata', kind:'tree', form:'cone', p:0.75, h:10, d:0.8, tr:1.5, spr:0.42, tw:1.3, c:'#24452E', bark:'#8A4A36', fl:'#D0302A', flN:7, flR:1.6 },
-    ostrokrzew:{ pt:'ostrokrzew kolczasty', en:'holly', sci:'Ilex aquifolium', kind:'tree', form:'cone', p:0.85, glossy:1, h:8, d:0.8, tr:1, spr:0.36, tw:1, c:'#1F4A2B', bark:'#8E8A80', fl:'#C8202A', flN:12, flR:1.8 },
-    jalowiec:{ pt:'jałowiec pospolity', en:'common juniper', sci:'Juniperus communis', kind:'tree', form:'cone', p:0.9, rough:1, h:4, d:0.7, tr:0.5, spr:0.4, tw:0.9, c:'#4E6A55', bark:'#6A5A4C', fl:'#2E3A5A', flN:7, flR:1.4 },
-    /* bushes */
-    leszczyna:{ pt:'leszczyna pospolita', en:'hazel', sci:'Corylus avellana', kind:'bush', form:'globe', h:3, d:0.6, tr:0, spr:0.7, c:'#4E7A3E' },
-    glog:{ pt:'głóg jednoszyjkowy', en:'hawthorn', sci:'Crataegus monogyna', kind:'bush', form:'mound', stems:4, h:3, d:0.6, tr:0, spr:0.55, c:'#4C7A3A', fl:'#B5222A', flN:10, flR:1.5, fl2:'#C03028', fl2N:6 },
-    bez:{ pt:'bez czarny', en:'elder', sci:'Sambucus nigra', kind:'bush', form:'globe', h:3, d:0.55, tr:0, spr:0.65, c:'#4E7A45', fl:'#F4F1E4', flN:8, flR:2 },
-    kalina:{ pt:'kalina koralowa', en:'guelder rose', sci:'Viburnum opulus', kind:'bush', form:'mound', glossy:1, h:2.5, d:0.6, tr:0, spr:0.6, c:'#3E7A40', fl:'#C03028', flN:9, flR:1.8 },
-    tarnina:{ pt:'tarnina', en:'blackthorn', sci:'Prunus spinosa', kind:'bush', form:'mound', spiny:1, h:2.5, d:0.65, tr:0, spr:0.7, c:'#3E6E38', fl:'#F4F1E4', flN:8, flR:1.6 },
-    deren:{ pt:'dereń świdwa', en:'dogwood', sci:'Cornus sanguinea', kind:'bush', form:'mound', stems:4, h:2.5, d:0.55, tr:0, spr:0.6, c:'#4E7A45', fl:'#2E2A4A', flN:7, flR:1.6 }
-  };
+  const SPECIES = TREE_SPECIES;
   const SPEC_FALLBACK = { pt:'?', en:'?', sci:'', kind:'tree', form:'ball', h:6, d:0.6, tr:3.6, spr:0.5, tw:1, c:'#a855f6' };
   const SPEC_MERGED = {};
   const specOf = sp => {
@@ -38988,6 +39127,7 @@ PT_HINT['sf-noise'] = 'Każde źródło ma poziom odniesienia L<sub>Aeq</sub> w 
 "The place on the ground is the first climate decision: on the slope facing south-south-west, half way up, out of the cold air of the valley floor, below the wind of the tops, and near water or woods that cool the summer air.": "Miejsce w terenie to pierwsza decyzja klimatyczna: na stoku zwróconym na południowy południowy zachód, w połowie wysokości, poza zimnym powietrzem dna doliny, poniżej wiatru wierzchołków i blisko wody lub lasu, które chłodzą letnie powietrze.",
 "3 km round the site — green: mid-slope facing south to south-west; red: valley floor, crest or a slope turned away; blue waves: the windy tops; blue: water; dark green: woods and wet ground. Square: the house; circle: a better place nearby.": "3 km wokół działki — zielone: środek stoku zwróconego od południa do południowego zachodu; czerwone: dno doliny, grzbiet lub stok odwrócony od słońca; niebieskie fale: wietrzne wierzchołki; niebieskie: woda; ciemnozielone: lasy i mokry teren. Kwadrat: dom; kółko: lepsze miejsce w pobliżu.",
 "Section down the fall line — at night the cold air drains down and pools at the bottom; the top takes the whole wind.": "Przekrój wzdłuż linii spadku — nocą zimne powietrze spływa i gromadzi się na dnie; wierzchołek przyjmuje cały wiatr.",
+"Water and woods crossed by the line, the woods with the site’s own trees at their height — conifers dark and pointed, broadleaves rounded.": "Woda i lasy na linii przekroju, lasy z drzewami tego miejsca w ich wysokości — iglaste ciemne i strzeliste, liściaste zaokrąglone.",
 "windy top": "wietrzny wierzchołek",
 "Water and woods nearby": "Woda i lasy w pobliżu",
 "reading OpenStreetMap…": "odczyt OpenStreetMap…",
